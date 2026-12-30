@@ -1,4 +1,5 @@
-import { HashRouter, Route, Routes } from 'react-router-dom'
+import { useEffect } from 'react'
+import { HashRouter, Route, Routes, useLocation } from 'react-router-dom'
 import Footer from './components/Footer'
 import Navbar from './components/Navbar'
 import CourseDetail from './pages/CourseDetail'
@@ -6,9 +7,20 @@ import Courses from './pages/Courses'
 import Home from './pages/Home'
 import MyLearning from './pages/MyLearning'
 
+function ScrollToTop() {
+  const { pathname } = useLocation()
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'auto' })
+  }, [pathname])
+
+  return null
+}
+
 export default function App() {
   return (
     <HashRouter>
+      <ScrollToTop />
       <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900">
         <Navbar />
         <main className="flex-1">
