@@ -15,6 +15,7 @@ import {
   FlaskConical,
   Globe,
   GraduationCap,
+  Info,
   LayoutGrid,
   Monitor,
   Palette,
@@ -27,6 +28,7 @@ import {
   TrendingUp,
   Users,
   Video,
+  X,
   Zap,
 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
@@ -39,6 +41,7 @@ import careerMlEngineer from '../assets/career-ml-engineer.jpg'
 import heroLearner from '../assets/hero-learner.jpg'
 import promoBusiness from '../assets/promo-business.jpg'
 import promoPlus from '../assets/promo-plus.jpg'
+import { useAuth } from '../context/AuthContext'
 import courses from '../data/courses.json'
 
 const partnerMarks = [
@@ -464,6 +467,7 @@ function PopularMiniCard({ course }) {
 }
 
 export default function Home() {
+  const { user, isAuthenticated, completeOnboarding } = useAuth()
   const [activeSlide, setActiveSlide] = useState(0)
   const [isDesktop, setIsDesktop] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth >= 1024 : true
@@ -473,6 +477,25 @@ export default function Home() {
   const [canScrollRight, setCanScrollRight] = useState(true)
   const [selectedGoal, setSelectedGoal] = useState(null)
   const [openFaq, setOpenFaq] = useState(null)
+  const [showTermsBanner, setShowTermsBanner] = useState(true)
+  const [showGoalBanner, setShowGoalBanner] = useState(true)
+  const [bannerGoalDraft, setBannerGoalDraft] = useState(undefined)
+  const [goalSaved, setGoalSaved] = useState(false)
+
+  const bannerGoal =
+    bannerGoalDraft !== undefined ? bannerGoalDraft : user?.selectedGoal || null
+
+  const firstName = (user?.name || 'Learner').trim().split(/\s+/)[0] || 'Learner'
+
+  const handleBannerGoalSave = () => {
+    if (!bannerGoal) return
+    completeOnboarding(bannerGoal)
+    setGoalSaved(true)
+    window.setTimeout(() => {
+      setShowGoalBanner(false)
+      setGoalSaved(false)
+    }, 1200)
+  }
 
   useEffect(() => {
     const mediaQuery = window.matchMedia('(min-width: 1024px)')
@@ -515,6 +538,159 @@ export default function Home() {
 
   return (
     <div className="overflow-x-clip bg-white">
+      {isAuthenticated && (
+        <>
+          {/* Subtle Top Welcome Band */}
+          <div className="border-b border-[#e5eefb] bg-[#f2f7fd]">
+            <div className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8">
+              <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900 sm:text-[26px]">
+                Welcome, {firstName}
+              </h1>
+            </div>
+          </div>
+
+          {/* Logged-in Dismissible Banners */}
+          {(showTermsBanner || showGoalBanner) && (
+            <div className="mx-auto max-w-[1440px] space-y-5 px-4 pt-6 pb-2 sm:px-6 lg:px-8">
+              {showTermsBanner && (
+                <div
+                  role="alert"
+                  id="home-terms-banner"
+                  className="flex items-start justify-between gap-4 rounded-xl bg-[#eaf2fd] px-5 py-4 sm:px-6 sm:py-5"
+                >
+                  <div className="flex items-start gap-3">
+                    <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#0056D2] text-white">
+                      <Info className="h-3.5 w-3.5" strokeWidth={2.5} />
+                    </span>
+                    <div>
+                      <h2 className="text-[15px] font-bold text-slate-900">
+                        Terms &amp; Privacy Update
+                      </h2>
+                      <p className="mt-1 text-sm leading-relaxed text-slate-700">
+                        We&apos;ve updated our{' '}
+                        <Link
+                          to="/courses"
+                          className="font-medium text-[#0056D2] hover:underline"
+                        >
+                          Terms of Use
+                        </Link>{' '}
+                        and{' '}
+                        <Link
+                          to="/courses"
+                          className="font-medium text-[#0056D2] hover:underline"
+                        >
+                          Privacy Notice
+                        </Link>
+                        . By continuing to use LearnNest, you accept the updated{' '}
+                        <Link
+                          to="/courses"
+                          className="font-medium text-[#0056D2] hover:underline"
+                        >
+                          Terms of Use
+                        </Link>{' '}
+                        and acknowledge the{' '}
+                        <Link
+                          to="/courses"
+                          className="font-medium text-[#0056D2] hover:underline"
+                        >
+                          Privacy Notice
+                        </Link>
+                        .
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    aria-label="Dismiss terms and privacy update"
+                    onClick={() => setShowTermsBanner(false)}
+                    className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-slate-600 transition hover:bg-white/70 hover:text-slate-900"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+              )}
+
+              {showGoalBanner && (
+                <div
+                  id="home-goal-banner"
+                  className="rounded-xl bg-[#eaf2fd] px-5 py-5 sm:px-6 sm:py-6"
+                >
+                  <div className="flex items-start justify-between gap-4">
+                    <h2 className="text-[15px] font-bold text-slate-900">
+                      Select your goal to personalize your recommendations
+                    </h2>
+                    <button
+                      type="button"
+                      aria-label="Dismiss goal selection banner"
+                      onClick={() => setShowGoalBanner(false)}
+                      className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-slate-600 transition hover:bg-white/70 hover:text-slate-900"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  </div>
+
+                  <div
+                    role="radiogroup"
+                    aria-label="Personalization goal"
+                    className="mt-4 flex flex-wrap items-center gap-3"
+                  >
+                    {learningGoals.map(({ id, label, icon: Icon }) => {
+                      const isSelected = bannerGoal === label
+                      return (
+                        <button
+                          key={id}
+                          type="button"
+                          id={`home-banner-goal-${id}`}
+                          role="radio"
+                          aria-checked={isSelected}
+                          onClick={() => {
+                            setBannerGoalDraft(label)
+                            setGoalSaved(false)
+                          }}
+                          className={`inline-flex items-center gap-2.5 rounded-full bg-white py-2 pr-4 pl-2 text-sm font-medium text-slate-800 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition hover:ring-1 hover:ring-[#0056D2]/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0056D2] ${
+                            isSelected
+                              ? 'ring-2 ring-[#0056D2] text-slate-900'
+                              : 'ring-1 ring-slate-200/80'
+                          }`}
+                        >
+                          <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#0056D2] text-white">
+                            <Icon className="h-3.5 w-3.5" strokeWidth={2.2} />
+                          </span>
+                          <span>{label}</span>
+                        </button>
+                      )
+                    })}
+                  </div>
+
+                  <div className="mt-4 flex items-center gap-3">
+                    <button
+                      type="button"
+                      id="home-banner-goal-next"
+                      disabled={!bannerGoal || goalSaved}
+                      onClick={handleBannerGoalSave}
+                      className={`inline-flex items-center justify-center rounded-md px-4 py-1.5 text-sm font-semibold transition ${
+                        goalSaved
+                          ? 'bg-emerald-600 text-white'
+                          : bannerGoal
+                            ? 'cursor-pointer bg-[#0056D2] text-white shadow-sm hover:bg-[#00419E]'
+                            : 'cursor-not-allowed bg-transparent px-1 text-slate-400'
+                      }`}
+                    >
+                      {goalSaved ? 'Saved!' : 'Next'}
+                    </button>
+                    {goalSaved && (
+                      <span className="text-xs font-medium text-emerald-700">
+                        Your recommendations have been personalized.
+                      </span>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+        </>
+      )}
+
       {/* Hero Carousel Section */}
       <section aria-label="Featured highlights" className="pt-5 pb-6 sm:pt-6">
         <div className="relative mx-auto max-w-[1440px]">

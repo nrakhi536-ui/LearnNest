@@ -8,6 +8,7 @@ import { LearningProvider } from './context/LearningContext'
 import Business from './pages/Business'
 import CourseDetail from './pages/CourseDetail'
 import Courses from './pages/Courses'
+import Degrees from './pages/Degrees'
 import Governments from './pages/Governments'
 import Home from './pages/Home'
 import Learn from './pages/Learn'
@@ -38,6 +39,7 @@ function AppLayout() {
           <Route path="/business" element={<Business />} />
           <Route path="/courses" element={<Courses />} />
           <Route path="/courses/:slug" element={<CourseDetail />} />
+          <Route path="/degrees" element={<Degrees />} />
           <Route path="/my-learning" element={<MyLearning />} />
           <Route path="/learn/:slug" element={<Learn />} />
           <Route path="/universities" element={<Universities />} />

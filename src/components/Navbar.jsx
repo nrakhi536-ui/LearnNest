@@ -218,41 +218,43 @@ export default function Navbar() {
         className="sticky top-0 z-40 w-full bg-white shadow-[0_1px_0_0_rgba(226,232,240,1)]"
       >
         {/* Dark Top Audience Bar */}
-        <div className="bg-[#0a0a0a] text-white">
-          <div className="mx-auto flex h-10 max-w-[1440px] items-stretch overflow-x-auto px-4 sm:px-6 lg:px-8 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            <div
-              role="tablist"
-              aria-label="Audience"
-              className="flex items-stretch gap-3 sm:gap-7"
-            >
-              {audienceTabs.map((tab) => {
-                const isActive = activeAudience === tab.label
-                return (
-                  <Link
-                    key={tab.label}
-                    to={tab.to}
-                    role="tab"
-                    aria-selected={isActive}
-                    onClick={() => {
-                      setMobileMenuOpen(false)
-                      setOpenMenu(null)
-                    }}
-                    className={`relative flex shrink-0 items-center whitespace-nowrap text-[11px] transition-colors sm:text-[13px] ${
-                      isActive
-                        ? 'font-semibold text-white'
-                        : 'font-normal text-slate-300 hover:text-white'
-                    }`}
-                  >
-                    {tab.label}
-                    {isActive && (
-                      <span className="absolute inset-x-0 bottom-0 h-[3px] bg-white" />
-                    )}
-                  </Link>
-                )
-              })}
+        {!isAuthenticated && (
+          <div className="bg-[#0a0a0a] text-white">
+            <div className="mx-auto flex h-10 max-w-[1440px] items-stretch overflow-x-auto px-4 sm:px-6 lg:px-8 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              <div
+                role="tablist"
+                aria-label="Audience"
+                className="flex items-stretch gap-3 sm:gap-7"
+              >
+                {audienceTabs.map((tab) => {
+                  const isActive = activeAudience === tab.label
+                  return (
+                    <Link
+                      key={tab.label}
+                      to={tab.to}
+                      role="tab"
+                      aria-selected={isActive}
+                      onClick={() => {
+                        setMobileMenuOpen(false)
+                        setOpenMenu(null)
+                      }}
+                      className={`relative flex shrink-0 items-center whitespace-nowrap text-[11px] transition-colors sm:text-[13px] ${
+                        isActive
+                          ? 'font-semibold text-white'
+                          : 'font-normal text-slate-300 hover:text-white'
+                      }`}
+                    >
+                      {tab.label}
+                      {isActive && (
+                        <span className="absolute inset-x-0 bottom-0 h-[3px] bg-white" />
+                      )}
+                    </Link>
+                  )
+                })}
+              </div>
             </div>
           </div>
-        </div>
+        )}
 
         {/* Main White Navbar */}
         <div className="relative mx-auto flex h-[68px] max-w-[1440px] items-center justify-between gap-2 px-4 sm:gap-3 sm:px-6 lg:gap-5 lg:px-8">
@@ -264,7 +266,7 @@ export default function Navbar() {
               aria-label="Toggle navigation menu"
               aria-expanded={mobileMenuOpen}
               onClick={() => setMobileMenuOpen((prev) => !prev)}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-slate-700 transition hover:bg-slate-100 lg:hidden"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-slate-700 transition hover:bg-slate-100 md:hidden"
             >
               {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
@@ -286,7 +288,7 @@ export default function Navbar() {
             </Link>
 
             {/* Desktop Explore Mega-Dropdown Trigger */}
-            <div className="hidden lg:block">
+            <div className="hidden md:block">
               <button
                 type="button"
                 id="nav-explore-trigger"
@@ -313,7 +315,7 @@ export default function Navbar() {
               id="nav-my-learning"
               onClick={() => setOpenMenu(null)}
               className={({ isActive }) =>
-                `hidden text-sm font-medium whitespace-nowrap transition lg:inline-block ${
+                `hidden text-sm font-medium whitespace-nowrap transition md:inline-block ${
                   isActive
                     ? 'font-semibold text-[#0056D2]'
                     : 'text-slate-700 hover:text-[#0056D2]'
@@ -328,7 +330,7 @@ export default function Navbar() {
               id="nav-degrees"
               onClick={() => setOpenMenu(null)}
               className={({ isActive }) =>
-                `hidden text-sm font-medium whitespace-nowrap transition lg:inline-block ${
+                `hidden text-sm font-medium whitespace-nowrap transition md:inline-block ${
                   isActive
                     ? 'font-semibold text-[#0056D2]'
                     : 'text-slate-700 hover:text-[#0056D2]'
@@ -661,7 +663,7 @@ export default function Navbar() {
           <div
             role="menu"
             aria-label="Explore LearnNest"
-            className="absolute inset-x-0 top-full z-50 hidden border-t border-slate-200 bg-white shadow-2xl lg:block"
+            className="absolute inset-x-0 top-full z-50 hidden border-t border-slate-200 bg-white shadow-2xl md:block"
           >
             <div className="mx-auto max-w-[1220px] px-8 py-8">
               <div className="grid grid-cols-4 gap-8">
@@ -880,7 +882,7 @@ export default function Navbar() {
         {mobileMenuOpen && (
           <nav
             aria-label="Mobile"
-            className="max-h-[calc(100vh-160px)] overflow-y-auto border-t border-slate-200 bg-white px-4 py-4 shadow-lg lg:hidden"
+            className="max-h-[calc(100vh-160px)] overflow-y-auto border-t border-slate-200 bg-white px-4 py-4 shadow-lg md:hidden"
           >
             <div className="flex flex-col gap-1">
               <NavLink
