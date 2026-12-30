@@ -151,6 +151,34 @@ export function AuthProvider({ children }) {
     )
   }, [])
 
+  const updateProfile = useCallback(({ name, organizationName }) => {
+    setUser((prev) => {
+      if (!prev) return prev
+      const nextName =
+        typeof name === 'string' && name.trim() ? name.trim() : prev.name
+      const nextOrg =
+        prev.accountType === 'organization'
+          ? typeof organizationName === 'string'
+            ? organizationName.trim()
+            : prev.organizationName || ''
+          : ''
+
+      const updated = {
+        ...prev,
+        name: nextName,
+        initials: computeInitials(nextName, prev.email),
+      }
+      if (prev.accountType === 'organization') {
+        if (nextOrg) {
+          updated.organizationName = nextOrg
+        } else {
+          delete updated.organizationName
+        }
+      }
+      return updated
+    })
+  }, [])
+
   const logout = useCallback(() => {
     setUser(null)
   }, [])
@@ -161,6 +189,7 @@ export function AuthProvider({ children }) {
       login,
       loginWithSSO,
       logout,
+      updateProfile,
       completeOnboarding,
       skipOnboarding,
       isAuthenticated: Boolean(user),
@@ -173,6 +202,7 @@ export function AuthProvider({ children }) {
       login,
       loginWithSSO,
       logout,
+      updateProfile,
       completeOnboarding,
       skipOnboarding,
       isAuthModalOpen,

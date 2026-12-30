@@ -14,7 +14,10 @@ import Home from './pages/Home'
 import Learn from './pages/Learn'
 import MyLearning from './pages/MyLearning'
 import Onboarding from './pages/Onboarding'
+import Profile from './pages/Profile'
+import Purchases from './pages/Purchases'
 import Universities from './pages/Universities'
+import Updates from './pages/Updates'
 
 function ScrollToTop() {
   const { pathname } = useLocation()
@@ -45,6 +48,9 @@ function AppLayout() {
           <Route path="/universities" element={<Universities />} />
           <Route path="/governments" element={<Governments />} />
           <Route path="/onboarding" element={<Onboarding />} />
+          <Route path="/profile" element={<Profile />} />
+          <Route path="/purchases" element={<Purchases />} />
+          <Route path="/updates" element={<Updates />} />
           <Route path="*" element={<Home />} />
         </Routes>
       </main>
