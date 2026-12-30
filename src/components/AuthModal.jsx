@@ -1,5 +1,5 @@
-import { X } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { Loader2, ShieldCheck, X } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 
@@ -111,9 +111,37 @@ function AuthModalContent({ closeAuthModal, login, loginWithSSO }) {
   const [emailError, setEmailError] = useState('')
   const [orgInput, setOrgInput] = useState('')
   const [showOrgHelp, setShowOrgHelp] = useState(false)
+  const [orgStep, setOrgStep] = useState('url') // 'url' | 'redirecting' | 'verified'
+  const [orgEmail, setOrgEmail] = useState('')
+  const [orgFullName, setOrgFullName] = useState('')
+  const [orgEmailError, setOrgEmailError] = useState('')
+  const [orgIsAdmin, setOrgIsAdmin] = useState(false)
+  const redirectTimerRef = useRef(null)
 
   const normalizedOrgDomain = normalizeDomain(orgInput)
   const orgValid = isValidDomain(orgInput)
+
+  useEffect(() => {
+    return () => {
+      if (redirectTimerRef.current) {
+        window.clearTimeout(redirectTimerRef.current)
+      }
+    }
+  }, [])
+
+  const clearRedirectTimer = () => {
+    if (redirectTimerRef.current) {
+      window.clearTimeout(redirectTimerRef.current)
+      redirectTimerRef.current = null
+    }
+  }
+
+  const resetOrgFlow = () => {
+    clearRedirectTimer()
+    setOrgStep('url')
+    setOrgEmailError('')
+    setOrgIsAdmin(false)
+  }
 
   const handleEmailContinue = (event) => {
     event.preventDefault()
@@ -145,15 +173,37 @@ function AuthModalContent({ closeAuthModal, login, loginWithSSO }) {
   const handleOrgSubmit = (event) => {
     event.preventDefault()
     if (!orgValid) return
+    const domain = normalizedOrgDomain
+    clearRedirectTimer()
+    setOrgStep('redirecting')
+    setOrgEmail(`member@${domain}`)
+    setOrgEmailError('')
+    redirectTimerRef.current = window.setTimeout(() => {
+      setOrgStep('verified')
+      redirectTimerRef.current = null
+    }, 1000)
+  }
+
+  const handleOrgVerifiedSubmit = (event) => {
+    event.preventDefault()
+    const trimmedEmail = orgEmail.trim()
+    if (!trimmedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      setOrgEmailError('Please enter a valid work email address.')
+      return
+    }
+    setOrgEmailError('')
     const labelPart = normalizedOrgDomain.split('.')[0] || 'org'
     const orgDisplay = labelPart.charAt(0).toUpperCase() + labelPart.slice(1)
     login({
-      name: `${orgDisplay} Learner`,
-      email: `member@${normalizedOrgDomain}`,
+      name: orgFullName.trim() || `${orgDisplay} Learner`,
+      email: trimmedEmail,
       accountType: 'organization',
       organizationName: normalizedOrgDomain,
+      ssoVerified: true,
+      orgRole: orgIsAdmin ? 'admin' : 'learner',
+      activeWorkspace: 'organization',
     })
-    navigate('/onboarding')
+    navigate('/org-dashboard')
   }
 
   return (
@@ -340,6 +390,7 @@ function AuthModalContent({ closeAuthModal, login, loginWithSSO }) {
                 id="auth-open-org-view"
                 onClick={() => {
                   setShowOrgHelp(false)
+                  resetOrgFlow()
                   setView('organization')
                 }}
                 className="text-sm font-medium text-[#0056D2] underline underline-offset-2 transition hover:text-[#00419E]"
@@ -399,75 +450,219 @@ function AuthModalContent({ closeAuthModal, login, loginWithSSO }) {
           </div>
         ) : (
           <div>
-            <h2
-              id="auth-modal-heading"
-              className="pr-8 font-display text-[26px] leading-tight font-bold tracking-tight text-slate-900"
-            >
-              Sign up with your organization
-            </h2>
-
-            <form onSubmit={handleOrgSubmit} className="mt-5" noValidate>
-              <label
-                htmlFor="auth-org-url-input"
-                className="mb-2 block text-sm font-bold text-slate-900"
-              >
-                Enter Your Organization URL
-              </label>
-              <input
-                id="auth-org-url-input"
-                type="text"
-                autoComplete="organization"
-                value={orgInput}
-                onChange={(event) => setOrgInput(event.target.value)}
-                placeholder="(ex: company.com or company.org)"
-                className="w-full rounded-lg border border-slate-400/70 bg-white px-4 py-3 text-sm text-slate-900 placeholder:text-slate-500 transition outline-none focus:border-[#0056D2] focus:ring-2 focus:ring-brand-100"
-              />
-
-              <div className="mt-2">
-                <button
-                  type="button"
-                  id="auth-org-help-toggle"
-                  onClick={() => setShowOrgHelp((prev) => !prev)}
-                  className="text-xs font-medium text-[#0056D2] underline underline-offset-2 transition hover:text-[#00419E]"
+            {orgStep === 'url' && (
+              <>
+                <h2
+                  id="auth-modal-heading"
+                  className="pr-8 font-display text-[26px] leading-tight font-bold tracking-tight text-slate-900"
                 >
-                  Help
-                </button>
-                {showOrgHelp && (
-                  <p className="mt-2 rounded-lg border border-blue-100 bg-blue-50/70 px-3 py-2 text-xs leading-relaxed text-slate-700">
-                    Enter your company, agency, or university email domain (for
-                    example, <span className="font-semibold">nmcollege.edu</span>{' '}
-                    or <span className="font-semibold">company.com</span>) to
-                    continue with your organization account.
-                  </p>
-                )}
+                  Sign up with your organization
+                </h2>
+
+                <form onSubmit={handleOrgSubmit} className="mt-5" noValidate>
+                  <label
+                    htmlFor="auth-org-url-input"
+                    className="mb-2 block text-sm font-bold text-slate-900"
+                  >
+                    Enter Your Organization URL
+                  </label>
+                  <input
+                    id="auth-org-url-input"
+                    type="text"
+                    autoComplete="organization"
+                    value={orgInput}
+                    onChange={(event) => setOrgInput(event.target.value)}
+                    placeholder="(ex: company.com or company.org)"
+                    className="w-full rounded-lg border border-slate-400/70 bg-white px-4 py-3 text-sm text-slate-900 placeholder:text-slate-500 transition outline-none focus:border-[#0056D2] focus:ring-2 focus:ring-brand-100"
+                  />
+
+                  <div className="mt-2">
+                    <button
+                      type="button"
+                      id="auth-org-help-toggle"
+                      onClick={() => setShowOrgHelp((prev) => !prev)}
+                      className="text-xs font-medium text-[#0056D2] underline underline-offset-2 transition hover:text-[#00419E]"
+                    >
+                      Help
+                    </button>
+                    {showOrgHelp && (
+                      <p className="mt-2 rounded-lg border border-blue-100 bg-blue-50/70 px-3 py-2 text-xs leading-relaxed text-slate-700">
+                        Enter your company, agency, or university email domain (for
+                        example, <span className="font-semibold">nmcollege.edu</span>{' '}
+                        or <span className="font-semibold">company.com</span>) to
+                        continue with your organization account.
+                      </p>
+                    )}
+                  </div>
+
+                  <button
+                    type="submit"
+                    id="auth-org-continue"
+                    disabled={!orgValid}
+                    className={`mt-6 w-full rounded-lg px-4 py-3 text-sm font-bold text-white transition ${
+                      orgValid
+                        ? 'cursor-pointer bg-[#0056D2] hover:bg-[#00419E]'
+                        : 'cursor-not-allowed bg-[#a9b3c1]'
+                    }`}
+                  >
+                    Continue
+                  </button>
+                </form>
+
+                <p className="mt-5 text-sm text-slate-800">
+                  Back to{' '}
+                  <button
+                    type="button"
+                    id="auth-back-to-signup"
+                    onClick={() => {
+                      resetOrgFlow()
+                      setView('main')
+                    }}
+                    className="font-medium text-[#0056D2] underline underline-offset-2 transition hover:text-[#00419E]"
+                  >
+                    Sign Up
+                  </button>
+                  .
+                </p>
+              </>
+            )}
+
+            {orgStep === 'redirecting' && (
+              <div
+                role="status"
+                aria-live="polite"
+                className="flex flex-col items-center py-8 text-center"
+              >
+                <div className="relative flex h-16 w-16 items-center justify-center rounded-2xl bg-[#eef4fc] text-[#0056D2] ring-1 ring-[#d9e7fa]">
+                  <ShieldCheck className="h-8 w-8" strokeWidth={1.9} />
+                </div>
+                <div className="mt-5 flex items-center gap-2.5 text-[#0056D2]">
+                  <Loader2 className="h-5 w-5 animate-spin" />
+                  <h2
+                    id="auth-modal-heading"
+                    className="font-display text-lg font-bold tracking-tight text-slate-900"
+                  >
+                    Redirecting to {normalizedOrgDomain} SSO...
+                  </h2>
+                </div>
+                <p className="mt-2 max-w-[280px] text-xs leading-relaxed text-slate-600">
+                  Verifying your organization&apos;s identity provider and single sign-on
+                  connection.
+                </p>
               </div>
+            )}
 
-              <button
-                type="submit"
-                id="auth-org-continue"
-                disabled={!orgValid}
-                className={`mt-6 w-full rounded-lg px-4 py-3 text-sm font-bold text-white transition ${
-                  orgValid
-                    ? 'cursor-pointer bg-[#0056D2] hover:bg-[#00419E]'
-                    : 'cursor-not-allowed bg-[#a9b3c1]'
-                }`}
-              >
-                Continue
-              </button>
-            </form>
+            {orgStep === 'verified' && (
+              <div>
+                <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200">
+                  <ShieldCheck className="h-3.5 w-3.5" />
+                  Verified by {normalizedOrgDomain}
+                </div>
 
-            <p className="mt-5 text-sm text-slate-800">
-              Back to{' '}
-              <button
-                type="button"
-                id="auth-back-to-signup"
-                onClick={() => setView('main')}
-                className="font-medium text-[#0056D2] underline underline-offset-2 transition hover:text-[#00419E]"
-              >
-                Sign Up
-              </button>
-              .
-            </p>
+                <h2
+                  id="auth-modal-heading"
+                  className="mt-3 pr-8 font-display text-[24px] leading-tight font-bold tracking-tight text-slate-900"
+                >
+                  Complete SSO Sign-in
+                </h2>
+                <p className="mt-1.5 text-[13px] leading-snug text-slate-600">
+                  Confirm your organization profile details to access your sponsored workspace.
+                </p>
+
+                <form onSubmit={handleOrgVerifiedSubmit} className="mt-5 space-y-3.5" noValidate>
+                  <div>
+                    <label
+                      htmlFor="auth-org-work-email"
+                      className="mb-1.5 block text-sm font-semibold text-slate-900"
+                    >
+                      Work Email <span className="text-red-600">*</span>
+                    </label>
+                    <input
+                      id="auth-org-work-email"
+                      type="email"
+                      required
+                      autoComplete="email"
+                      value={orgEmail}
+                      onChange={(event) => {
+                        setOrgEmail(event.target.value)
+                        if (orgEmailError) setOrgEmailError('')
+                      }}
+                      placeholder={`you@${normalizedOrgDomain}`}
+                      className="w-full rounded-lg border border-slate-400/70 bg-white px-4 py-3 text-sm text-slate-900 placeholder:text-slate-500 transition outline-none focus:border-[#0056D2] focus:ring-2 focus:ring-brand-100"
+                    />
+                    {orgEmailError && (
+                      <p className="mt-1.5 text-xs font-medium text-red-600">
+                        {orgEmailError}
+                      </p>
+                    )}
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="auth-org-fullname"
+                      className="mb-1.5 block text-sm font-semibold text-slate-900"
+                    >
+                      Full Name{' '}
+                      <span className="text-xs font-normal text-slate-500">(optional)</span>
+                    </label>
+                    <input
+                      id="auth-org-fullname"
+                      type="text"
+                      autoComplete="name"
+                      value={orgFullName}
+                      onChange={(event) => setOrgFullName(event.target.value)}
+                      placeholder="Enter your full name"
+                      className="w-full rounded-lg border border-slate-400/70 bg-white px-4 py-3 text-sm text-slate-900 placeholder:text-slate-500 transition outline-none focus:border-[#0056D2] focus:ring-2 focus:ring-brand-100"
+                    />
+                  </div>
+
+                  <label
+                    htmlFor="auth-org-admin-toggle"
+                    className="flex cursor-pointer items-center justify-between gap-3 rounded-lg border border-slate-200 bg-[#f5f7fb] px-3.5 py-2.5 transition hover:border-[#0056D2]/40"
+                  >
+                    <span className="text-xs font-semibold text-slate-800">
+                      Sign in as Org Admin (demo)
+                    </span>
+                    <button
+                      id="auth-org-admin-toggle"
+                      type="button"
+                      role="switch"
+                      aria-checked={orgIsAdmin}
+                      onClick={() => setOrgIsAdmin((prev) => !prev)}
+                      className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0056D2] focus-visible:ring-offset-2 ${
+                        orgIsAdmin ? 'bg-[#0056D2]' : 'bg-slate-300'
+                      }`}
+                    >
+                      <span
+                        className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow transition duration-200 ease-in-out ${
+                          orgIsAdmin ? 'translate-x-4' : 'translate-x-0'
+                        }`}
+                      />
+                    </button>
+                  </label>
+
+                  <button
+                    type="submit"
+                    id="auth-org-sso-continue"
+                    className="mt-2 w-full cursor-pointer rounded-lg bg-[#0056D2] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#00419E]"
+                  >
+                    Continue
+                  </button>
+                </form>
+
+                <p className="mt-4 text-xs text-slate-600">
+                  Not {normalizedOrgDomain}?{' '}
+                  <button
+                    type="button"
+                    id="auth-org-change-domain"
+                    onClick={resetOrgFlow}
+                    className="font-semibold text-[#0056D2] underline underline-offset-2 hover:text-[#00419E]"
+                  >
+                    Change organization
+                  </button>
+                </p>
+              </div>
+            )}
           </div>
         )}
       </div>

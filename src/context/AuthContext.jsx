@@ -27,6 +27,18 @@ function loadStoredUser() {
       typeof parsed.name === 'string' && parsed.name.trim()
         ? parsed.name.trim()
         : parsed.email.split('@')[0]
+    const ssoVerified =
+      accountType === 'organization' ? Boolean(parsed.ssoVerified) : false
+    const recoveryEmail =
+      typeof parsed.recoveryEmail === 'string' ? parsed.recoveryEmail.trim() : ''
+    const orgRole =
+      accountType === 'organization' && parsed.orgRole === 'admin' ? 'admin' : 'learner'
+    const activeWorkspace =
+      accountType === 'organization'
+        ? parsed.activeWorkspace === 'personal'
+          ? 'personal'
+          : 'organization'
+        : 'personal'
     return {
       name,
       email: String(parsed.email),
@@ -34,6 +46,10 @@ function loadStoredUser() {
       ...(accountType === 'organization' && parsed.organizationName
         ? { organizationName: String(parsed.organizationName) }
         : {}),
+      ssoVerified,
+      recoveryEmail,
+      orgRole,
+      activeWorkspace,
       initials:
         typeof parsed.initials === 'string' && parsed.initials.trim()
           ? parsed.initials.trim().slice(0, 2).toUpperCase()
@@ -75,25 +91,49 @@ export function AuthProvider({ children }) {
     setIsAuthModalOpen(false)
   }, [])
 
-  const login = useCallback(({ name, email, accountType = 'individual', organizationName }) => {
-    const cleanEmail = (email || '').trim()
-    if (!cleanEmail) return
-    const normalizedType = accountType === 'organization' ? 'organization' : 'individual'
-    const fallbackName = cleanEmail.split('@')[0].replace(/[._-]+/g, ' ')
-    const cleanName = (name || '').trim() || fallbackName.replace(/\b\w/g, (c) => c.toUpperCase())
-    const cleanOrg = normalizedType === 'organization' ? (organizationName || '').trim() : ''
+  const login = useCallback(
+    ({
+      name,
+      email,
+      accountType = 'individual',
+      organizationName,
+      ssoVerified = false,
+      recoveryEmail = '',
+      orgRole = 'learner',
+      activeWorkspace,
+    }) => {
+      const cleanEmail = (email || '').trim()
+      if (!cleanEmail) return
+      const normalizedType = accountType === 'organization' ? 'organization' : 'individual'
+      const fallbackName = cleanEmail.split('@')[0].replace(/[._-]+/g, ' ')
+      const cleanName = (name || '').trim() || fallbackName.replace(/\b\w/g, (c) => c.toUpperCase())
+      const cleanOrg = normalizedType === 'organization' ? (organizationName || '').trim() : ''
+      const normalizedRole =
+        normalizedType === 'organization' && orgRole === 'admin' ? 'admin' : 'learner'
+      const normalizedWorkspace =
+        normalizedType === 'organization'
+          ? activeWorkspace === 'personal'
+            ? 'personal'
+            : 'organization'
+          : 'personal'
 
-    setUser({
-      name: cleanName,
-      email: cleanEmail,
-      accountType: normalizedType,
-      ...(cleanOrg ? { organizationName: cleanOrg } : {}),
-      initials: computeInitials(cleanName, cleanEmail),
-      onboardingCompleted: false,
-      selectedGoal: null,
-    })
-    setIsAuthModalOpen(false)
-  }, [])
+      setUser({
+        name: cleanName,
+        email: cleanEmail,
+        accountType: normalizedType,
+        ...(cleanOrg ? { organizationName: cleanOrg } : {}),
+        ssoVerified: normalizedType === 'organization' ? Boolean(ssoVerified) : false,
+        recoveryEmail: typeof recoveryEmail === 'string' ? recoveryEmail.trim() : '',
+        orgRole: normalizedRole,
+        activeWorkspace: normalizedWorkspace,
+        initials: computeInitials(cleanName, cleanEmail),
+        onboardingCompleted: false,
+        selectedGoal: null,
+      })
+      setIsAuthModalOpen(false)
+    },
+    []
+  )
 
   const loginWithSSO = useCallback((provider) => {
     const providerKey = String(provider || 'Google').toLowerCase()
@@ -120,6 +160,10 @@ export function AuthProvider({ children }) {
       name: profile.name,
       email: profile.email,
       accountType: 'individual',
+      ssoVerified: false,
+      recoveryEmail: '',
+      orgRole: 'learner',
+      activeWorkspace: 'personal',
       initials: computeInitials(profile.name, profile.email),
       onboardingCompleted: false,
       selectedGoal: null,
@@ -179,6 +223,32 @@ export function AuthProvider({ children }) {
     })
   }, [])
 
+  const updateRecoveryEmail = useCallback((email) => {
+    const cleanEmail = typeof email === 'string' ? email.trim() : ''
+    setUser((prev) =>
+      prev
+        ? {
+            ...prev,
+            recoveryEmail: cleanEmail,
+          }
+        : prev
+    )
+  }, [])
+
+  const switchWorkspace = useCallback((workspace) => {
+    const nextWorkspace = workspace === 'organization' ? 'organization' : 'personal'
+    setUser((prev) => {
+      if (!prev) return prev
+      if (nextWorkspace === 'organization' && prev.accountType !== 'organization') {
+        return prev
+      }
+      return {
+        ...prev,
+        activeWorkspace: nextWorkspace,
+      }
+    })
+  }, [])
+
   const logout = useCallback(() => {
     setUser(null)
   }, [])
@@ -190,6 +260,8 @@ export function AuthProvider({ children }) {
       loginWithSSO,
       logout,
       updateProfile,
+      updateRecoveryEmail,
+      switchWorkspace,
       completeOnboarding,
       skipOnboarding,
       isAuthenticated: Boolean(user),
@@ -203,6 +275,8 @@ export function AuthProvider({ children }) {
       loginWithSSO,
       logout,
       updateProfile,
+      updateRecoveryEmail,
+      switchWorkspace,
       completeOnboarding,
       skipOnboarding,
       isAuthModalOpen,

@@ -7,6 +7,7 @@ import {
   Edit3,
   LogOut,
   Mail,
+  ShieldCheck,
   Sparkles,
   User,
   X,
@@ -91,7 +92,8 @@ function NotificationToggle({ checked, onChange, label }) {
 }
 
 export default function Profile() {
-  const { user, isAuthenticated, openAuthModal, updateProfile, logout } = useAuth()
+  const { user, isAuthenticated, openAuthModal, updateProfile, updateRecoveryEmail, logout } =
+    useAuth()
   const { enrolledSlugs, completedLessonIds, getCourseProgress } = useLearning()
   const navigate = useNavigate()
 
@@ -99,7 +101,12 @@ export default function Profile() {
   const [nameInput, setNameInput] = useState('')
   const [orgInput, setOrgInput] = useState('')
   const [saveNotice, setSaveNotice] = useState(false)
+  const [recoveryEmailDraft, setRecoveryEmailDraft] = useState(null)
+  const [recoveryError, setRecoveryError] = useState('')
+  const [recoverySaved, setRecoverySaved] = useState(false)
   const [prefs, setPrefs] = useState(loadPrefs)
+
+  const recoveryEmailInput = recoveryEmailDraft ?? user?.recoveryEmail ?? ''
 
   useEffect(() => {
     try {
@@ -168,6 +175,20 @@ export default function Profile() {
     window.setTimeout(() => setSaveNotice(false), 3000)
   }
 
+  const handleRecoverySave = (event) => {
+    event.preventDefault()
+    const trimmed = recoveryEmailInput.trim()
+    if (trimmed && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
+      setRecoveryError('Please enter a valid recovery email address.')
+      setRecoverySaved(false)
+      return
+    }
+    setRecoveryError('')
+    updateRecoveryEmail(trimmed)
+    setRecoverySaved(true)
+    window.setTimeout(() => setRecoverySaved(false), 3000)
+  }
+
   const handleLogout = () => {
     logout()
     navigate('/')
@@ -206,10 +227,18 @@ export default function Profile() {
                 <h2 className="font-display text-xl font-bold text-slate-900 sm:text-2xl">
                   {user.name}
                 </h2>
-                <p className="mt-1 flex items-center gap-1.5 text-sm text-slate-600">
-                  <Mail className="h-4 w-4 shrink-0 text-slate-400" />
-                  <span className="truncate">{user.email}</span>
-                </p>
+                <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-slate-600">
+                  <span className="inline-flex min-w-0 items-center gap-1.5">
+                    <Mail className="h-4 w-4 shrink-0 text-slate-400" />
+                    <span className="truncate">{user.email}</span>
+                  </span>
+                  {isOrgAccount && (
+                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 ring-1 ring-emerald-200">
+                      <ShieldCheck className="h-3 w-3" />
+                      Verified via SSO
+                    </span>
+                  )}
+                </div>
 
                 <div className="mt-3 flex flex-wrap items-center gap-2">
                   <span
@@ -372,6 +401,122 @@ export default function Profile() {
             </div>
           </div>
         </section>
+
+        {/* Organization & SSO Details */}
+        {isOrgAccount && (
+          <section
+            aria-labelledby="profile-org-heading"
+            className="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2
+                  id="profile-org-heading"
+                  className="font-display text-lg font-bold text-slate-900"
+                >
+                  Organization &amp; SSO Security
+                </h2>
+                <p className="mt-1 text-sm text-slate-600">
+                  Manage your linked organization identity and personal recovery contact.
+                </p>
+              </div>
+              {recoverySaved && (
+                <span
+                  role="status"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200"
+                >
+                  <Check className="h-3.5 w-3.5" />
+                  Recovery email saved
+                </span>
+              )}
+            </div>
+
+            <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <label
+                  htmlFor="profile-work-email-readonly"
+                  className="block text-sm font-medium text-slate-700"
+                >
+                  Work Email
+                </label>
+                <div className="mt-1.5 flex flex-wrap items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5">
+                  <span
+                    id="profile-work-email-readonly"
+                    className="min-w-0 flex-1 truncate text-sm text-slate-700"
+                  >
+                    {user.email}
+                  </span>
+                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 ring-1 ring-emerald-200">
+                    <ShieldCheck className="h-3 w-3" />
+                    Verified via SSO
+                  </span>
+                </div>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="profile-org-name-readonly"
+                  className="block text-sm font-medium text-slate-700"
+                >
+                  Organization Name
+                </label>
+                <div className="mt-1.5 flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5">
+                  <Building2 className="h-4 w-4 shrink-0 text-slate-400" />
+                  <span
+                    id="profile-org-name-readonly"
+                    className="truncate text-sm font-medium text-slate-800"
+                  >
+                    {orgDomain}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <form
+              onSubmit={handleRecoverySave}
+              className="mt-5 border-t border-slate-100 pt-5"
+              noValidate
+            >
+              <label
+                htmlFor="profile-recovery-email-input"
+                className="block text-sm font-medium text-slate-700"
+              >
+                Personal Recovery Email
+              </label>
+              <p className="mt-0.5 text-xs text-slate-500">
+                Keep access to your certificates and learning history if you leave your
+                organization.
+              </p>
+              <div className="mt-2.5 flex flex-col gap-3 sm:flex-row sm:items-start">
+                <div className="min-w-0 flex-1">
+                  <input
+                    id="profile-recovery-email-input"
+                    type="email"
+                    value={recoveryEmailInput}
+                    onChange={(event) => {
+                      setRecoveryEmailDraft(event.target.value)
+                      if (recoveryError) setRecoveryError('')
+                      if (recoverySaved) setRecoverySaved(false)
+                    }}
+                    placeholder="you@personal-email.com"
+                    className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-500 transition outline-none focus:border-[#0056D2] focus:ring-2 focus:ring-brand-100"
+                  />
+                  {recoveryError && (
+                    <p className="mt-1.5 text-xs font-medium text-red-600">{recoveryError}</p>
+                  )}
+                </div>
+                <button
+                  type="submit"
+                  id="profile-recovery-email-save"
+                  className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-[#0056D2] px-5 text-sm font-semibold text-white transition hover:bg-[#00419E]"
+                >
+                  <Check className="h-4 w-4" />
+                  Save
+                </button>
+              </div>
+            </form>
+          </section>
+        )}
 
         {/* Account Settings */}
         <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">

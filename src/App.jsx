@@ -14,6 +14,7 @@ import Home from './pages/Home'
 import Learn from './pages/Learn'
 import MyLearning from './pages/MyLearning'
 import Onboarding from './pages/Onboarding'
+import OrgDashboard from './pages/OrgDashboard'
 import Profile from './pages/Profile'
 import Purchases from './pages/Purchases'
 import Universities from './pages/Universities'
@@ -48,6 +49,7 @@ function AppLayout() {
           <Route path="/universities" element={<Universities />} />
           <Route path="/governments" element={<Governments />} />
           <Route path="/onboarding" element={<Onboarding />} />
+          <Route path="/org-dashboard" element={<OrgDashboard />} />
           <Route path="/profile" element={<Profile />} />
           <Route path="/purchases" element={<Purchases />} />
           <Route path="/updates" element={<Updates />} />

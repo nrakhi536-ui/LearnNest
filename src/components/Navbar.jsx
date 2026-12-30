@@ -1,5 +1,7 @@
 import {
+  ArrowLeftRight,
   Bell,
+  Building2,
   Check,
   ChevronDown,
   Globe,
@@ -119,7 +121,7 @@ function loadStoredLanguage() {
 }
 
 export default function Navbar() {
-  const { user, isAuthenticated, logout, openAuthModal } = useAuth()
+  const { user, isAuthenticated, logout, openAuthModal, switchWorkspace } = useAuth()
   const [openMenu, setOpenMenu] = useState(null) // 'explore' | 'help' | 'language' | 'notifications' | 'user' | null
   const [selectedLanguage, setSelectedLanguage] = useState(loadStoredLanguage)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
@@ -129,6 +131,13 @@ export default function Navbar() {
   const headerRef = useRef(null)
   const navigate = useNavigate()
   const { pathname } = useLocation()
+
+  const isOrgAccount = Boolean(isAuthenticated && user?.accountType === 'organization')
+  const orgBadgeLabel = (
+    user?.organizationName ||
+    (user?.email && user.email.includes('@') ? user.email.split('@')[1] : 'ORG')
+  ).toUpperCase()
+  const activeWorkspace = user?.activeWorkspace === 'personal' ? 'personal' : 'organization'
 
   const activeAudience =
     pathname === '/business' || pathname.startsWith('/business/')
@@ -209,6 +218,13 @@ export default function Navbar() {
     logout()
   }
 
+  const handleSwitchWorkspace = (workspace) => {
+    switchWorkspace(workspace)
+    setOpenMenu(null)
+    setMobileMenuOpen(false)
+    navigate(workspace === 'organization' ? '/org-dashboard' : '/')
+  }
+
   const avatarLetter = (user?.initials || user?.name || 'R').slice(0, 1).toUpperCase()
 
   return (
@@ -286,6 +302,22 @@ export default function Navbar() {
                 learnnest
               </span>
             </Link>
+
+            {isOrgAccount && (
+              <Link
+                to="/org-dashboard"
+                id="nav-org-badge"
+                onClick={() => {
+                  setMobileMenuOpen(false)
+                  setOpenMenu(null)
+                }}
+                title={`Go to ${user.organizationName || orgBadgeLabel} dashboard`}
+                className="hidden max-w-[140px] items-center gap-1 truncate rounded-full border border-[#d9e7fa] bg-[#eef4fc] px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-[#0056D2] transition hover:bg-[#dfeafa] sm:inline-flex"
+              >
+                <Building2 className="h-3 w-3 shrink-0" />
+                <span className="truncate">{orgBadgeLabel}</span>
+              </Link>
+            )}
 
             {/* Desktop Explore Mega-Dropdown Trigger */}
             <div className="hidden md:block">
@@ -547,16 +579,67 @@ export default function Navbar() {
                   {userMenuOpen && (
                     <div
                       role="menu"
-                      className="absolute top-full right-0 z-50 mt-2.5 w-60 max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border border-slate-200 bg-white py-2 shadow-xl"
+                      className="absolute top-full right-0 z-50 mt-2.5 w-64 max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border border-slate-200 bg-white py-2 shadow-xl"
                     >
-                      <Link
-                        to="/"
-                        role="menuitem"
-                        onClick={() => setOpenMenu(null)}
-                        className="block px-5 py-2.5 text-sm font-medium text-slate-800 transition hover:bg-slate-50 hover:text-[#0056D2]"
-                      >
-                        Home
-                      </Link>
+                      {isOrgAccount ? (
+                        <Link
+                          to="/org-dashboard"
+                          role="menuitem"
+                          id="nav-user-org-home"
+                          onClick={() => setOpenMenu(null)}
+                          className="flex items-center gap-2 px-5 py-2.5 text-sm font-medium text-slate-800 transition hover:bg-slate-50 hover:text-[#0056D2]"
+                        >
+                          <Building2 className="h-4 w-4 text-[#0056D2]" />
+                          Organization Home
+                        </Link>
+                      ) : (
+                        <Link
+                          to="/"
+                          role="menuitem"
+                          onClick={() => setOpenMenu(null)}
+                          className="block px-5 py-2.5 text-sm font-medium text-slate-800 transition hover:bg-slate-50 hover:text-[#0056D2]"
+                        >
+                          Home
+                        </Link>
+                      )}
+
+                      {isOrgAccount && (
+                        <div className="my-1.5 border-y border-slate-100 px-5 py-2.5">
+                          <div className="flex items-center gap-1.5 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
+                            <ArrowLeftRight className="h-3 w-3" />
+                            Switch Workspace
+                          </div>
+                          <div className="mt-2 grid grid-cols-2 gap-1.5 rounded-lg bg-[#f5f7fb] p-1">
+                            <button
+                              type="button"
+                              role="menuitem"
+                              id="nav-switch-org-workspace"
+                              onClick={() => handleSwitchWorkspace('organization')}
+                              className={`rounded-md px-2 py-1.5 text-xs font-semibold transition ${
+                                activeWorkspace === 'organization'
+                                  ? 'bg-white text-[#0056D2] shadow-sm'
+                                  : 'text-slate-600 hover:text-slate-900'
+                              }`}
+                            >
+                              Organization
+                            </button>
+                            <button
+                              type="button"
+                              role="menuitem"
+                              id="nav-switch-personal-workspace"
+                              onClick={() => handleSwitchWorkspace('personal')}
+                              className={`rounded-md px-2 py-1.5 text-xs font-semibold transition ${
+                                activeWorkspace === 'personal'
+                                  ? 'bg-white text-[#0056D2] shadow-sm'
+                                  : 'text-slate-600 hover:text-slate-900'
+                              }`}
+                            >
+                              Personal
+                            </button>
+                          </div>
+                        </div>
+                      )}
+
                       <Link
                         to="/purchases"
                         role="menuitem"
@@ -599,26 +682,30 @@ export default function Navbar() {
                         Log Out
                       </button>
 
-                      <div className="my-2 border-t border-slate-200" />
+                      {!isOrgAccount && (
+                        <>
+                          <div className="my-2 border-t border-slate-200" />
 
-                      <Link
-                        to="/courses"
-                        role="menuitem"
-                        onClick={() => setOpenMenu(null)}
-                        className="block px-5 py-2 transition hover:bg-brand-50/70"
-                      >
-                        <div className="flex items-center gap-1.5">
-                          <span className="text-sm font-bold text-[#0056D2]">
-                            Get LearnNest
-                          </span>
-                          <span className="rounded-[2px] bg-[#0056D2] px-1.5 py-0.5 text-[9px] leading-none font-bold tracking-wider text-white uppercase">
-                            PLUS
-                          </span>
-                        </div>
-                        <p className="mt-0.5 text-xs text-slate-600">
-                          Access 10,000+ courses
-                        </p>
-                      </Link>
+                          <Link
+                            to="/courses"
+                            role="menuitem"
+                            onClick={() => setOpenMenu(null)}
+                            className="block px-5 py-2 transition hover:bg-brand-50/70"
+                          >
+                            <div className="flex items-center gap-1.5">
+                              <span className="text-sm font-bold text-[#0056D2]">
+                                Get LearnNest
+                              </span>
+                              <span className="rounded-[2px] bg-[#0056D2] px-1.5 py-0.5 text-[9px] leading-none font-bold tracking-wider text-white uppercase">
+                                PLUS
+                              </span>
+                            </div>
+                            <p className="mt-0.5 text-xs text-slate-600">
+                              Access 10,000+ courses
+                            </p>
+                          </Link>
+                        </>
+                      )}
                     </div>
                   )}
                 </div>
@@ -899,6 +986,23 @@ export default function Navbar() {
               >
                 Home
               </NavLink>
+
+              {isOrgAccount && (
+                <NavLink
+                  to="/org-dashboard"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className={({ isActive }) =>
+                    `flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-semibold ${
+                      isActive
+                        ? 'bg-brand-50 text-[#0056D2]'
+                        : 'text-[#0056D2] hover:bg-brand-50/70'
+                    }`
+                  }
+                >
+                  <Building2 className="h-4 w-4" />
+                  <span className="truncate">Organization Home</span>
+                </NavLink>
+              )}
 
               <button
                 type="button"
