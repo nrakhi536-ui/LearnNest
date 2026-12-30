@@ -10,11 +10,13 @@ import CourseDetail from './pages/CourseDetail'
 import Courses from './pages/Courses'
 import Degrees from './pages/Degrees'
 import Governments from './pages/Governments'
+import HelpCenter from './pages/HelpCenter'
 import Home from './pages/Home'
 import Learn from './pages/Learn'
 import MyLearning from './pages/MyLearning'
 import Onboarding from './pages/Onboarding'
 import OrgDashboard from './pages/OrgDashboard'
+import Plus from './pages/Plus'
 import Profile from './pages/Profile'
 import Purchases from './pages/Purchases'
 import Universities from './pages/Universities'
@@ -48,8 +50,10 @@ function AppLayout() {
           <Route path="/learn/:slug" element={<Learn />} />
           <Route path="/universities" element={<Universities />} />
           <Route path="/governments" element={<Governments />} />
+          <Route path="/help-center" element={<HelpCenter />} />
           <Route path="/onboarding" element={<Onboarding />} />
           <Route path="/org-dashboard" element={<OrgDashboard />} />
+          <Route path="/plus" element={<Plus />} />
           <Route path="/profile" element={<Profile />} />
           <Route path="/purchases" element={<Purchases />} />
           <Route path="/updates" element={<Updates />} />

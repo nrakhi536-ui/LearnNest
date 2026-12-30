@@ -419,13 +419,17 @@ function AuthModalContent({ closeAuthModal, login, loginWithSSO }) {
                   Privacy Notice
                 </a>
                 . Having trouble logging in?{' '}
-                <a
-                  href="#help"
-                  onClick={(event) => event.preventDefault()}
+                <button
+                  type="button"
+                  id="auth-help-center-link"
+                  onClick={() => {
+                    closeAuthModal()
+                    navigate('/help-center')
+                  }}
                   className="underline hover:text-slate-900"
                 >
                   Learner help center
-                </a>
+                </button>
               </p>
               <p>
                 This site is protected by reCAPTCHA Enterprise and the Google{' '}

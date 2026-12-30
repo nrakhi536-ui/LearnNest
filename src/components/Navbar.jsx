@@ -3,12 +3,14 @@ import {
   Bell,
   Building2,
   Check,
+  CheckCircle2,
   ChevronDown,
   Globe,
   HelpCircle,
   Languages,
   LogOut,
   Menu,
+  MessageSquare,
   Search,
   Sparkles,
   X,
@@ -127,6 +129,11 @@ export default function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [mobileExploreOpen, setMobileExploreOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
+  const [chatOpen, setChatOpen] = useState(false)
+  const [chatSubject, setChatSubject] = useState('')
+  const [chatMessage, setChatMessage] = useState('')
+  const [chatError, setChatError] = useState('')
+  const [chatToast, setChatToast] = useState('')
 
   const headerRef = useRef(null)
   const navigate = useNavigate()
@@ -169,6 +176,7 @@ export default function Navbar() {
       if (event.key === 'Escape') {
         setOpenMenu(null)
         setMobileMenuOpen(false)
+        setChatOpen(false)
       }
     }
 
@@ -179,6 +187,14 @@ export default function Navbar() {
       document.removeEventListener('keydown', handleKeyDown)
     }
   }, [])
+
+  useEffect(() => {
+    if (!chatToast) return undefined
+    const timerId = window.setTimeout(() => {
+      setChatToast('')
+    }, 3500)
+    return () => window.clearTimeout(timerId)
+  }, [chatToast])
 
   const handleLanguageSelect = (lang) => {
     setSelectedLanguage(lang)
@@ -223,6 +239,25 @@ export default function Navbar() {
     setOpenMenu(null)
     setMobileMenuOpen(false)
     navigate(workspace === 'organization' ? '/org-dashboard' : '/')
+  }
+
+  const handleOpenChatModal = () => {
+    setOpenMenu(null)
+    setChatError('')
+    setChatOpen(true)
+  }
+
+  const handleChatSubmit = (event) => {
+    event.preventDefault()
+    if (!chatSubject.trim() || !chatMessage.trim()) {
+      setChatError('Please enter both a subject and message.')
+      return
+    }
+    setChatError('')
+    setChatSubject('')
+    setChatMessage('')
+    setChatOpen(false)
+    setChatToast('Message sent! Our support team will reply shortly.')
   }
 
   const avatarLetter = (user?.initials || user?.name || 'R').slice(0, 1).toUpperCase()
@@ -427,18 +462,20 @@ export default function Navbar() {
                       role="menu"
                       className="absolute top-full right-0 z-50 mt-2.5 w-56 max-w-[calc(100vw-2rem)] rounded-xl border border-slate-200 bg-white py-2 shadow-xl"
                     >
-                      <button
-                        type="button"
+                      <Link
+                        to="/help-center"
                         role="menuitem"
+                        id="nav-help-center-link"
                         onClick={() => setOpenMenu(null)}
                         className="flex w-full items-center px-5 py-2.5 text-left text-sm font-medium text-slate-800 transition hover:bg-slate-50 hover:text-[#0056D2]"
                       >
                         Help Center
-                      </button>
+                      </Link>
                       <button
                         type="button"
                         role="menuitem"
-                        onClick={() => setOpenMenu(null)}
+                        id="nav-chat-with-us"
+                        onClick={handleOpenChatModal}
                         className="flex w-full items-center px-5 py-2.5 text-left text-sm font-medium text-slate-800 transition hover:bg-slate-50 hover:text-[#0056D2]"
                       >
                         Chat with us
@@ -664,14 +701,15 @@ export default function Navbar() {
                       >
                         Updates
                       </Link>
-                      <button
-                        type="button"
+                      <Link
+                        to="/help-center"
                         role="menuitem"
+                        id="nav-user-help-center"
                         onClick={() => setOpenMenu(null)}
                         className="block w-full px-5 py-2.5 text-left text-sm font-medium text-slate-800 transition hover:bg-slate-50 hover:text-[#0056D2]"
                       >
                         Help Center
-                      </button>
+                      </Link>
                       <button
                         type="button"
                         id="nav-user-logout"
@@ -687,8 +725,9 @@ export default function Navbar() {
                           <div className="my-2 border-t border-slate-200" />
 
                           <Link
-                            to="/courses"
+                            to="/plus"
                             role="menuitem"
+                            id="nav-user-plus-link"
                             onClick={() => setOpenMenu(null)}
                             className="block px-5 py-2 transition hover:bg-brand-50/70"
                           >
@@ -927,8 +966,9 @@ export default function Navbar() {
                 </Link>
                 <span> or </span>
                 <Link
-                  to="/courses"
+                  to="/plus"
                   role="menuitem"
+                  id="nav-explore-plus-link"
                   onClick={() => setOpenMenu(null)}
                   className="inline-flex items-center gap-1.5 font-medium text-slate-900 underline underline-offset-2 hover:text-[#0056D2]"
                 >
@@ -1129,6 +1169,124 @@ export default function Navbar() {
           </nav>
         )}
       </header>
+
+      {/* Chat with us Support Modal */}
+      {chatOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="support-chat-heading"
+          onClick={() => setChatOpen(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/55 p-4 backdrop-blur-[1px]"
+        >
+          <div
+            onClick={(event) => event.stopPropagation()}
+            className="relative w-full max-w-[420px] rounded-2xl bg-white p-6 shadow-2xl sm:p-7"
+          >
+            <button
+              type="button"
+              id="support-chat-close"
+              aria-label="Close support chat modal"
+              onClick={() => setChatOpen(false)}
+              className="absolute top-4 right-4 rounded-full p-1.5 text-slate-600 transition hover:bg-slate-100 hover:text-slate-950"
+            >
+              <X className="h-5 w-5" />
+            </button>
+
+            <div className="flex items-center gap-3 pr-8">
+              <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#eef4fc] text-[#0056D2]">
+                <MessageSquare className="h-5 w-5" />
+              </span>
+              <div>
+                <h2
+                  id="support-chat-heading"
+                  className="font-display text-lg font-bold text-slate-900"
+                >
+                  Chat with us
+                </h2>
+                <p className="text-xs text-slate-600">
+                  Send a message to the LearnNest support team.
+                </p>
+              </div>
+            </div>
+
+            <form onSubmit={handleChatSubmit} className="mt-5 space-y-4" noValidate>
+              <div>
+                <label
+                  htmlFor="support-chat-subject"
+                  className="mb-1.5 block text-sm font-semibold text-slate-900"
+                >
+                  Subject <span className="text-red-600">*</span>
+                </label>
+                <input
+                  id="support-chat-subject"
+                  type="text"
+                  value={chatSubject}
+                  onChange={(event) => {
+                    setChatSubject(event.target.value)
+                    if (chatError) setChatError('')
+                  }}
+                  placeholder="e.g., Help accessing my certificate"
+                  className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-500 transition outline-none focus:border-[#0056D2] focus:ring-2 focus:ring-brand-100"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="support-chat-message"
+                  className="mb-1.5 block text-sm font-semibold text-slate-900"
+                >
+                  Message <span className="text-red-600">*</span>
+                </label>
+                <textarea
+                  id="support-chat-message"
+                  rows={4}
+                  value={chatMessage}
+                  onChange={(event) => {
+                    setChatMessage(event.target.value)
+                    if (chatError) setChatError('')
+                  }}
+                  placeholder="Describe how we can help..."
+                  className="w-full resize-none rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-500 transition outline-none focus:border-[#0056D2] focus:ring-2 focus:ring-brand-100"
+                />
+              </div>
+
+              {chatError && (
+                <p className="text-xs font-medium text-red-600">{chatError}</p>
+              )}
+
+              <div className="flex items-center justify-end gap-2.5 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setChatOpen(false)}
+                  className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  id="support-chat-submit"
+                  className="rounded-lg bg-[#0056D2] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#00419E]"
+                >
+                  Send Message
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Support Chat Toast Confirmation */}
+      {chatToast && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed right-4 bottom-4 z-50 flex max-w-[calc(100vw-2rem)] items-center gap-2.5 rounded-xl bg-slate-900 px-4 py-3 text-sm font-medium text-white shadow-lg"
+        >
+          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
+          <span className="truncate">{chatToast}</span>
+        </div>
+      )}
     </>
   )
 }
