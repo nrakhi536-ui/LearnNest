@@ -1,13 +1,18 @@
 import {
+  BookOpen,
+  Building2,
   ChevronDown,
+  LogOut,
   Menu,
   Search,
   Sparkles,
+  User,
   X,
 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import logoMark from '../assets/learnnest-mark.svg'
+import { useAuth } from '../context/AuthContext'
 import courses from '../data/courses.json'
 
 const audienceTabs = [
@@ -20,13 +25,15 @@ const audienceTabs = [
 const categories = [...new Set(courses.map((course) => course.category))]
 
 export default function Navbar() {
+  const { user, isAuthenticated, logout, openAuthModal } = useAuth()
   const [exploreOpen, setExploreOpen] = useState(false)
+  const [userMenuOpen, setUserMenuOpen] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [mobileExploreOpen, setMobileExploreOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
-  const [authModal, setAuthModal] = useState(null) // 'login' | 'signup' | null
 
   const exploreRef = useRef(null)
+  const userMenuRef = useRef(null)
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const activeAudience =
@@ -43,13 +50,16 @@ export default function Navbar() {
       if (exploreRef.current && !exploreRef.current.contains(event.target)) {
         setExploreOpen(false)
       }
+      if (userMenuRef.current && !userMenuRef.current.contains(event.target)) {
+        setUserMenuOpen(false)
+      }
     }
 
     const handleKeyDown = (event) => {
       if (event.key === 'Escape') {
         setExploreOpen(false)
+        setUserMenuOpen(false)
         setMobileMenuOpen(false)
-        setAuthModal(null)
       }
     }
 
@@ -76,9 +86,10 @@ export default function Navbar() {
     navigate(`/courses?category=${encodeURIComponent(category)}`)
   }
 
-  const handleAuthSubmit = (event) => {
-    event.preventDefault()
-    setAuthModal(null)
+  const handleLogout = () => {
+    setUserMenuOpen(false)
+    setMobileMenuOpen(false)
+    logout()
   }
 
   return (
@@ -282,23 +293,105 @@ export default function Navbar() {
               <Sparkles className="h-5 w-5 fill-indigo-400/20" />
             </button>
 
-            <button
-              type="button"
-              id="nav-login-button"
-              onClick={() => setAuthModal('login')}
-              className="hidden rounded-md px-2.5 py-2 text-sm font-medium text-[#0056D2] transition hover:bg-brand-50 sm:inline-flex"
-            >
-              Log In
-            </button>
+            {isAuthenticated && user ? (
+              <div ref={userMenuRef} className="relative">
+                <button
+                  type="button"
+                  id="nav-user-menu-trigger"
+                  aria-expanded={userMenuOpen}
+                  aria-haspopup="menu"
+                  aria-label="Account menu"
+                  onClick={() => setUserMenuOpen((prev) => !prev)}
+                  className="flex items-center gap-2 rounded-full border border-slate-200 bg-white py-1 pr-2.5 pl-1 transition hover:border-slate-300 hover:bg-slate-50"
+                >
+                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#0056D2] text-xs font-bold text-white">
+                    {user.initials}
+                  </span>
+                  <span className="hidden max-w-[110px] truncate text-sm font-medium text-slate-800 sm:inline">
+                    {user.name}
+                  </span>
+                  <ChevronDown
+                    className={`h-4 w-4 text-slate-500 transition-transform ${
+                      userMenuOpen ? 'rotate-180' : ''
+                    }`}
+                  />
+                </button>
 
-            <button
-              type="button"
-              id="nav-join-button"
-              onClick={() => setAuthModal('signup')}
-              className="rounded-md border border-[#0056D2] bg-white px-3.5 py-2 text-sm font-semibold text-[#0056D2] transition hover:bg-brand-50 sm:px-4"
-            >
-              Join for Free
-            </button>
+                {userMenuOpen && (
+                  <div
+                    role="menu"
+                    className="absolute top-full right-0 z-50 mt-2 w-64 max-w-[calc(100vw-2rem)] rounded-xl border border-slate-200 bg-white p-2 shadow-xl"
+                  >
+                    <div className="px-3 py-2.5">
+                      <p className="truncate text-sm font-bold text-slate-900">
+                        {user.name}
+                      </p>
+                      <p className="truncate text-xs text-slate-500">
+                        {user.email}
+                      </p>
+                      <div className="mt-2">
+                        {user.accountType === 'organization' ? (
+                          <span className="inline-flex max-w-full items-center gap-1 rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700">
+                            <Building2 className="h-3 w-3 shrink-0" />
+                            <span className="truncate">
+                              {user.organizationName || 'Organization'}
+                            </span>
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2.5 py-0.5 text-[11px] font-semibold text-[#0056D2]">
+                            <User className="h-3 w-3 shrink-0" />
+                            Individual
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="my-1.5 border-t border-slate-100" />
+
+                    <Link
+                      to="/my-learning"
+                      role="menuitem"
+                      onClick={() => setUserMenuOpen(false)}
+                      className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-brand-50 hover:text-[#0056D2]"
+                    >
+                      <BookOpen className="h-4 w-4 shrink-0" />
+                      My Learning
+                    </Link>
+
+                    <button
+                      type="button"
+                      id="nav-user-logout"
+                      role="menuitem"
+                      onClick={handleLogout}
+                      className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm font-medium text-red-600 transition hover:bg-red-50"
+                    >
+                      <LogOut className="h-4 w-4 shrink-0" />
+                      Log Out
+                    </button>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  id="nav-login-button"
+                  onClick={() => openAuthModal()}
+                  className="hidden rounded-md px-2.5 py-2 text-sm font-medium text-[#0056D2] transition hover:bg-brand-50 sm:inline-flex"
+                >
+                  Log In
+                </button>
+
+                <button
+                  type="button"
+                  id="nav-join-button"
+                  onClick={() => openAuthModal()}
+                  className="rounded-md border border-[#0056D2] bg-white px-3.5 py-2 text-sm font-semibold text-[#0056D2] transition hover:bg-brand-50 sm:px-4"
+                >
+                  Join for Free
+                </button>
+              </>
+            )}
           </div>
         </div>
 
@@ -405,123 +498,58 @@ export default function Navbar() {
             </div>
 
             <div className="mt-4 flex flex-col gap-2 border-t border-slate-100 pt-4 sm:hidden">
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileMenuOpen(false)
-                  setAuthModal('login')
-                }}
-                className="w-full rounded-md border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-[#0056D2] transition hover:bg-slate-50"
-              >
-                Log In
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileMenuOpen(false)
-                  setAuthModal('signup')
-                }}
-                className="w-full rounded-md bg-[#0056D2] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#00419E]"
-              >
-                Join for Free
-              </button>
+              {isAuthenticated && user ? (
+                <>
+                  <div className="flex items-center gap-3 rounded-lg bg-slate-50 px-3 py-2.5">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#0056D2] text-xs font-bold text-white">
+                      {user.initials}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-bold text-slate-900">
+                        {user.name}
+                      </p>
+                      <p className="truncate text-xs text-slate-500">
+                        {user.email}
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    className="flex w-full items-center justify-center gap-2 rounded-md border border-red-200 bg-white px-4 py-2.5 text-sm font-semibold text-red-600 transition hover:bg-red-50"
+                  >
+                    <LogOut className="h-4 w-4" />
+                    Log Out
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileMenuOpen(false)
+                      openAuthModal()
+                    }}
+                    className="w-full rounded-md border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-[#0056D2] transition hover:bg-slate-50"
+                  >
+                    Log In
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileMenuOpen(false)
+                      openAuthModal()
+                    }}
+                    className="w-full rounded-md bg-[#0056D2] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#00419E]"
+                  >
+                    Join for Free
+                  </button>
+                </>
+              )}
             </div>
           </nav>
         )}
       </header>
-
-      {/* Starter Auth Modal */}
-      {authModal && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="auth-modal-title"
-          onClick={() => setAuthModal(null)}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[2px]"
-        >
-          <div
-            onClick={(event) => event.stopPropagation()}
-            className="relative w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl sm:p-7"
-          >
-            <button
-              type="button"
-              aria-label="Close modal"
-              onClick={() => setAuthModal(null)}
-              className="absolute top-4 right-4 rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
-            >
-              <X className="h-5 w-5" />
-            </button>
-
-            <h2
-              id="auth-modal-title"
-              className="font-display text-2xl font-bold text-slate-900"
-            >
-              {authModal === 'login' ? 'Welcome back' : 'Join LearnNest for free'}
-            </h2>
-            <p className="mt-1.5 text-sm text-slate-600">
-              {authModal === 'login'
-                ? 'Log in to continue your courses and certificates.'
-                : 'Learn on your own schedule from top organizations.'}
-            </p>
-
-            <form onSubmit={handleAuthSubmit} className="mt-5 space-y-4">
-              {authModal === 'signup' && (
-                <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-700">
-                    Full Name
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="Enter your full name"
-                    className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-[#0056D2] focus:ring-2 focus:ring-brand-100"
-                  />
-                </div>
-              )}
-              <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-700">
-                  Email
-                </label>
-                <input
-                  type="email"
-                  required
-                  placeholder="name@example.com"
-                  className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-[#0056D2] focus:ring-2 focus:ring-brand-100"
-                />
-              </div>
-              <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-700">
-                  Password
-                </label>
-                <input
-                  type="password"
-                  required
-                  placeholder={authModal === 'login' ? 'Enter your password' : 'Create a password'}
-                  className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-[#0056D2] focus:ring-2 focus:ring-brand-100"
-                />
-              </div>
-
-              <button
-                type="submit"
-                className="w-full rounded-lg bg-[#0056D2] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#00419E]"
-              >
-                {authModal === 'login' ? 'Log In' : 'Create Free Account'}
-              </button>
-            </form>
-
-            <p className="mt-4 text-center text-xs text-slate-500">
-              {authModal === 'login' ? 'New to LearnNest? ' : 'Already have an account? '}
-              <button
-                type="button"
-                onClick={() => setAuthModal(authModal === 'login' ? 'signup' : 'login')}
-                className="font-semibold text-[#0056D2] hover:underline"
-              >
-                {authModal === 'login' ? 'Join for Free' : 'Log In'}
-              </button>
-            </p>
-          </div>
-        </div>
-      )}
     </>
   )
 }
