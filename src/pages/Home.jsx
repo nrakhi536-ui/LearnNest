@@ -4,6 +4,7 @@ import {
   BarChart3,
   Binoculars,
   Briefcase,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   ClipboardList,
@@ -363,6 +364,51 @@ const categoryChips = [
   { label: 'Math and Logic', icon: LayoutGrid, to: '/courses?category=Data+Science' },
 ]
 
+const faqs = [
+  {
+    id: 'accredited',
+    question: 'Is LearnNest accredited, and are LearnNest certificates recognized by employers?',
+    answer:
+      'LearnNest partners with leading universities and industry organizations to offer high-quality courses and certificates. While LearnNest itself is not an accrediting body, certificates earned through our platform are widely recognized by employers as proof of practical, job-ready skills.',
+  },
+  {
+    id: 'worth-it',
+    question: 'Is a LearnNest certificate worth it?',
+    answer:
+      'Yes. A LearnNest certificate helps you demonstrate structured learning, hands-on project experience, and commitment to growth on your resume and LinkedIn profile. Many learners use certificates to land interviews, switch roles, or qualify for promotions.',
+  },
+  {
+    id: 'plus',
+    question: 'What is LearnNest Plus, and is it worth it?',
+    answer:
+      'LearnNest Plus is an all-access subscription giving you unlimited enrollment across thousands of courses, guided projects, specializations, and professional certificates. If you plan to take more than a couple of courses a year, LearnNest Plus offers significant savings.',
+  },
+  {
+    id: 'free-courses',
+    question: 'Does LearnNest offer free online courses?',
+    answer:
+      'Yes. You can audit many courses on LearnNest for free, giving you access to video lectures and core reading materials. You only need to upgrade or subscribe if you want graded assignments, hands-on projects, and a shareable certificate.',
+  },
+  {
+    id: 'popular-courses',
+    question: 'What are the most popular courses on LearnNest?',
+    answer:
+      'Our most popular programs span Python programming, Data Analytics, Machine Learning, Generative AI, Cloud & DevOps, UI/UX Design, and IT Project Management—designed by industry practitioners to build real-world portfolios.',
+  },
+  {
+    id: 'career-help',
+    question: 'How can LearnNest help me get a job or advance my career?',
+    answer:
+      'LearnNest combines structured career pathways with practical portfolio projects, resume-ready certificates, and role-specific skills training aligned with in-demand jobs across technology, design, data, and business.',
+  },
+  {
+    id: 'for-business',
+    question: 'What is LearnNest for Business, and how much does it cost?',
+    answer:
+      'LearnNest for Business equips teams and organizations with curated learning tracks, skill analytics, and flexible seat management. Pricing scales by team size and plan tier, with custom options available for enterprise deployments.',
+  },
+]
+
 function getProviderInitials(provider) {
   return provider
     .split(/\s+/)
@@ -426,6 +472,7 @@ export default function Home() {
   const [canScrollLeft, setCanScrollLeft] = useState(false)
   const [canScrollRight, setCanScrollRight] = useState(true)
   const [selectedGoal, setSelectedGoal] = useState(null)
+  const [openFaq, setOpenFaq] = useState(null)
 
   useEffect(() => {
     const mediaQuery = window.matchMedia('(min-width: 1024px)')
@@ -1182,6 +1229,69 @@ export default function Home() {
             </article>
           ))}
         </div>
+      </section>
+
+      {/* 7. Frequently Asked Questions Accordion */}
+      <section
+        id="faq"
+        className="mx-auto max-w-[1440px] px-4 pt-4 pb-12 sm:px-6 lg:px-8 lg:pb-16"
+      >
+        <h2 className="font-display text-2xl font-bold tracking-tight text-slate-900">
+          Frequently asked questions
+        </h2>
+
+        <div className="mt-5 divide-y divide-slate-200 border-y border-slate-200">
+          {faqs.map((faq) => {
+            const isOpen = openFaq === faq.id
+            return (
+              <div key={faq.id}>
+                <button
+                  type="button"
+                  id={`faq-trigger-${faq.id}`}
+                  aria-expanded={isOpen}
+                  aria-controls={`faq-panel-${faq.id}`}
+                  onClick={() =>
+                    setOpenFaq((prev) => (prev === faq.id ? null : faq.id))
+                  }
+                  className="flex w-full items-center gap-3.5 py-4.5 text-left transition hover:bg-slate-50/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0056D2]/40 focus-visible:ring-inset sm:py-5"
+                >
+                  <ChevronDown
+                    className={`h-4.5 w-4.5 shrink-0 text-slate-700 transition-transform duration-300 ease-out ${
+                      isOpen ? 'rotate-180 text-[#0056D2]' : ''
+                    }`}
+                    strokeWidth={2.2}
+                  />
+                  <span className="text-[15px] font-semibold text-slate-900 sm:text-base">
+                    {faq.question}
+                  </span>
+                </button>
+
+                <div
+                  id={`faq-panel-${faq.id}`}
+                  role="region"
+                  aria-labelledby={`faq-trigger-${faq.id}`}
+                  className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out ${
+                    isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+                  }`}
+                >
+                  <div className="overflow-hidden">
+                    <p className="pb-5 pl-8 text-sm leading-relaxed text-slate-600 sm:max-w-4xl">
+                      {faq.answer}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )
+          })}
+        </div>
+
+        <p className="mt-12 text-xs leading-relaxed text-slate-500">
+          ¹ Median salary and job opening data are illustrative estimates inspired by industry job postings reports.
+          <br />
+          Content Creator, Machine Learning Engineer, and Data Scientist (2025–2026)
+          <br />
+          All other job roles (2026)
+        </p>
       </section>
     </div>
   )
