@@ -1,13 +1,36 @@
 import { Search } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import CourseCard from '../components/CourseCard'
 import courses from '../data/courses.json'
 
 const categories = ['All', ...new Set(courses.map((course) => course.category))]
 
 export default function Courses() {
-  const [query, setQuery] = useState('')
-  const [activeCategory, setActiveCategory] = useState('All')
+  const [searchParams, setSearchParams] = useSearchParams()
+  const query = searchParams.get('q') || ''
+  const paramCategory = searchParams.get('category') || 'All'
+  const activeCategory = categories.includes(paramCategory) ? paramCategory : 'All'
+
+  const handleCategoryChange = (category) => {
+    const next = new URLSearchParams(searchParams)
+    if (category === 'All') {
+      next.delete('category')
+    } else {
+      next.set('category', category)
+    }
+    setSearchParams(next, { replace: true })
+  }
+
+  const handleQueryChange = (value) => {
+    const next = new URLSearchParams(searchParams)
+    if (value.trim()) {
+      next.set('q', value)
+    } else {
+      next.delete('q')
+    }
+    setSearchParams(next, { replace: true })
+  }
 
   const filteredCourses = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase()
@@ -42,7 +65,7 @@ export default function Courses() {
             id="course-search-input"
             type="search"
             value={query}
-            onChange={(event) => setQuery(event.target.value)}
+            onChange={(event) => handleQueryChange(event.target.value)}
             placeholder="Search React, Python, Design..."
             className="w-full rounded-lg border border-slate-300 bg-white py-2.5 pr-4 pl-10 text-sm text-slate-900 shadow-sm outline-none transition focus:border-brand-600 focus:ring-2 focus:ring-brand-100"
           />
@@ -53,7 +76,7 @@ export default function Courses() {
             <button
               key={category}
               type="button"
-              onClick={() => setActiveCategory(category)}
+              onClick={() => handleCategoryChange(category)}
               className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
                 activeCategory === category
                   ? 'bg-brand-600 text-white'
@@ -79,10 +102,7 @@ export default function Courses() {
           </p>
           <button
             type="button"
-            onClick={() => {
-              setQuery('')
-              setActiveCategory('All')
-            }}
+            onClick={() => setSearchParams({}, { replace: true })}
             className="mt-3 text-sm font-semibold text-brand-600 hover:text-brand-700"
           >
             Reset filters
