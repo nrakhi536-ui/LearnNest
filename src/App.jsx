@@ -6,6 +6,7 @@ import { LearningProvider } from './context/LearningContext'
 import Business from './pages/Business'
 import CourseDetail from './pages/CourseDetail'
 import Courses from './pages/Courses'
+import Governments from './pages/Governments'
 import Home from './pages/Home'
 import Learn from './pages/Learn'
 import MyLearning from './pages/MyLearning'
@@ -37,6 +38,7 @@ export default function App() {
               <Route path="/my-learning" element={<MyLearning />} />
               <Route path="/learn/:slug" element={<Learn />} />
               <Route path="/universities" element={<Universities />} />
+              <Route path="/governments" element={<Governments />} />
               <Route path="*" element={<Home />} />
             </Routes>
           </main>

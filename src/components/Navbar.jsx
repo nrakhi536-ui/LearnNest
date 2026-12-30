@@ -14,7 +14,7 @@ const audienceTabs = [
   { label: 'For Individuals', to: '/' },
   { label: 'For Businesses', to: '/business' },
   { label: 'For Universities', to: '/universities' },
-  { label: 'For Governments', to: null },
+  { label: 'For Governments', to: '/governments' },
 ]
 
 const categories = [...new Set(courses.map((course) => course.category))]
@@ -34,7 +34,9 @@ export default function Navbar() {
       ? 'For Businesses'
       : pathname === '/universities' || pathname.startsWith('/universities/')
         ? 'For Universities'
-        : 'For Individuals'
+        : pathname === '/governments' || pathname.startsWith('/governments/')
+          ? 'For Governments'
+          : 'For Individuals'
 
   useEffect(() => {
     const handleClickOutside = (event) => {
