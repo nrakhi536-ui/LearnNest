@@ -2,9 +2,11 @@ import {
   ArrowRight,
   Award,
   BarChart3,
+  Binoculars,
   Briefcase,
   ChevronLeft,
   ChevronRight,
+  ClipboardList,
   Cloud,
   Code2,
   Cpu,
@@ -18,14 +20,22 @@ import {
   PenTool,
   Rocket,
   ShieldPlus,
+  Shuffle,
   Sparkles,
   Star,
   TrendingUp,
   Users,
+  Video,
+  Zap,
 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import careerDataAnalyst from '../assets/career-data-analyst.jpg'
+import careerDataScientist from '../assets/career-data-scientist.jpg'
+import careerItPm from '../assets/career-it-pm.jpg'
+import careerMlEngineer from '../assets/career-ml-engineer.jpg'
 import heroLearner from '../assets/hero-learner.jpg'
+import promoPlus from '../assets/promo-plus.jpg'
 import courses from '../data/courses.json'
 
 const partnerMarks = [
@@ -88,6 +98,137 @@ const popularColumns = [
     title: 'Trending AI courses',
     to: '/courses?category=AI+%26+Machine+Learning',
     items: courses.filter((course) => course.homeSection === 'trending_ai').slice(0, 3),
+  },
+]
+
+const trendingColumns = [
+  {
+    id: 'python',
+    title: 'Python',
+    to: '/courses?q=Python',
+    items: courses.filter((course) => course.trendingGroup === 'python').slice(0, 3),
+  },
+  {
+    id: 'data_analytics',
+    title: 'Data Analytics',
+    to: '/courses?category=Data+Science',
+    items: courses
+      .filter((course) => course.trendingGroup === 'data_analytics')
+      .slice(0, 3),
+  },
+  {
+    id: 'project_management',
+    title: 'Project Management',
+    to: '/courses?category=Business',
+    items: courses
+      .filter((course) => course.trendingGroup === 'project_management')
+      .slice(0, 3),
+  },
+]
+
+const learningGoals = [
+  { id: 'start', label: 'Start my career', icon: Rocket },
+  { id: 'change', label: 'Change my career', icon: Shuffle },
+  { id: 'grow', label: 'Grow in my current role', icon: TrendingUp },
+  { id: 'explore', label: 'Explore topics outside of work', icon: Binoculars },
+]
+
+const careerRoles = [
+  {
+    id: 'data-scientist',
+    title: 'Data Scientist',
+    description:
+      'A Data Scientist analyzes large datasets to uncover insights, using Python, SQL, and statistical models.',
+    salary: '₹417,895 median salary',
+    jobs: '52,829 jobs available',
+    image: careerDataScientist,
+    icon: Zap,
+    accentBg: 'bg-amber-50',
+    iconBg: 'bg-amber-500/90 text-white',
+    to: '/courses?category=Data+Science',
+  },
+  {
+    id: 'ml-engineer',
+    title: 'Machine Learning Engineer',
+    description:
+      'A Machine Learning Engineer builds and optimizes algorithms that enable systems to learn from data.',
+    salary: '₹680,450 median salary',
+    jobs: '38,140 jobs available',
+    image: careerMlEngineer,
+    icon: Cpu,
+    accentBg: 'bg-amber-50',
+    iconBg: 'bg-amber-500/90 text-white',
+    to: '/courses?category=AI+%26+Machine+Learning',
+  },
+  {
+    id: 'content-creator',
+    title: 'Content Creator',
+    description:
+      'A Content Creator produces a variety of engaging formats for digital channels, brands, and audiences.',
+    salary: '₹340,200 median salary',
+    jobs: '41,620 jobs available',
+    image: null,
+    icon: PenTool,
+    accentBg: 'bg-slate-100',
+    iconBg: 'bg-[#002664] text-white',
+    to: '/courses?category=Design',
+  },
+  {
+    id: 'data-analyst',
+    title: 'Data Analyst',
+    description:
+      'A Data Analyst collects, cleans, and interprets data using tools like Excel, SQL, and BI dashboards.',
+    salary: '₹299,114 median salary',
+    jobs: '61,529 jobs available',
+    image: careerDataAnalyst,
+    icon: BarChart3,
+    accentBg: 'bg-amber-50',
+    iconBg: 'bg-amber-500/90 text-white',
+    to: '/courses?category=Data+Science',
+  },
+  {
+    id: 'it-pm',
+    title: 'IT Project Manager',
+    description:
+      'An IT Project Manager plans and delivers IT projects on time and within budget across technical teams.',
+    salary: '₹715,599 median salary',
+    jobs: '59,357 jobs available',
+    image: careerItPm,
+    icon: ClipboardList,
+    accentBg: 'bg-blue-50',
+    iconBg: 'bg-[#0056D2] text-white',
+    to: '/courses?category=Business',
+  },
+]
+
+const testimonials = [
+  {
+    name: 'Sarah W.',
+    initials: 'SW',
+    avatarBg: 'from-rose-400 to-amber-500',
+    quote:
+      "LearnNest's reputation for high-quality content, paired with its flexible structure, made it possible for me to dive into data analytics while managing family, health, and everyday life.",
+  },
+  {
+    name: 'Noeris B.',
+    initials: 'NB',
+    avatarBg: 'from-teal-500 to-cyan-600',
+    quote:
+      "LearnNest rebuilt my confidence and showed me I could dream bigger. It wasn't just about gaining knowledge—it was about believing in my potential again.",
+  },
+  {
+    name: 'Abdullahi M.',
+    initials: 'AM',
+    avatarBg: 'from-blue-600 to-indigo-700',
+    quote:
+      'I now feel more prepared to take on leadership roles and have already started mentoring some of my colleagues.',
+  },
+  {
+    name: 'Anas A.',
+    initials: 'AA',
+    avatarBg: 'from-slate-600 to-slate-800',
+    quote:
+      'Learning with LearnNest has expanded my professional expertise by giving me access to cutting-edge research, practical tools, and global perspectives.',
   },
 ]
 
@@ -282,6 +423,7 @@ export default function Home() {
   const partnerStripRef = useRef(null)
   const [canScrollLeft, setCanScrollLeft] = useState(false)
   const [canScrollRight, setCanScrollRight] = useState(true)
+  const [selectedGoal, setSelectedGoal] = useState(null)
 
   useEffect(() => {
     const mediaQuery = window.matchMedia('(min-width: 1024px)')
@@ -626,7 +768,7 @@ export default function Home() {
       {/* Explore Categories Pill Chips */}
       <section
         id="explore-categories"
-        className="mx-auto max-w-[1440px] px-4 pt-6 pb-14 sm:px-6 lg:px-8 lg:pt-8 lg:pb-16"
+        className="mx-auto max-w-[1440px] px-4 py-8 sm:px-6 lg:px-8 lg:py-10"
       >
         <h2 className="font-display text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
           Explore categories
@@ -642,6 +784,400 @@ export default function Home() {
               <Icon className="h-4 w-4 text-slate-700" strokeWidth={1.8} />
               <span>{label}</span>
             </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* 1. Trending Searches 3-Column Section */}
+      <section
+        id="trending-searches"
+        className="mx-auto max-w-[1440px] px-4 py-8 sm:px-6 lg:px-8 lg:py-10"
+      >
+        <h2 className="font-display text-2xl font-bold tracking-tight text-slate-900">
+          Trending searches
+        </h2>
+
+        <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-3">
+          {trendingColumns.map((column) => (
+            <div
+              key={column.id}
+              className="flex flex-col rounded-2xl bg-[#eef4fc] p-4 sm:p-5"
+            >
+              <Link
+                to={column.to}
+                className="group mb-4 inline-flex items-center gap-1.5 self-start font-display text-[17px] font-bold text-slate-900 transition hover:text-[#0056D2]"
+              >
+                {column.title}
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+              </Link>
+
+              <div className="flex flex-col gap-3">
+                {column.items.map((course) => (
+                  <PopularMiniCard key={course.id} course={course} />
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* 2. Side-by-Side Promo Banners */}
+      <section
+        id="promo-banners"
+        aria-label="LearnNest Plus and Business"
+        className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8"
+      >
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+          {/* Bright Blue LearnNest PLUS Banner */}
+          <article className="relative flex min-h-[250px] flex-col justify-between overflow-hidden rounded-[20px] bg-gradient-to-br from-[#0056D2] via-[#0d62df] to-[#1a73e8] text-white shadow-sm sm:min-h-[260px] sm:justify-center">
+            <img
+              src={promoPlus}
+              alt="Learner holding a tablet"
+              className="pointer-events-none hidden h-full w-full object-cover object-right sm:absolute sm:inset-0 sm:block"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none hidden bg-gradient-to-r from-[#0056D2] via-[#0056D2]/95 via-50% to-transparent sm:absolute sm:inset-0 sm:block"
+            />
+
+            <div className="relative z-10 px-7 py-8 sm:max-w-[330px] sm:px-9">
+              <div className="flex items-center gap-2">
+                <span className="font-display text-2xl font-extrabold tracking-tight text-white">
+                  learnnest
+                </span>
+                <span className="rounded bg-white px-2 py-0.5 text-[11px] font-extrabold tracking-wider text-[#0056D2]">
+                  PLUS
+                </span>
+              </div>
+              <h3 className="mt-4 font-display text-2xl leading-[1.2] font-bold tracking-tight text-white sm:text-[26px]">
+                Unlock 10,000+ courses with a subscription
+              </h3>
+              <Link
+                to="/courses"
+                id="promo-plus-cta"
+                className="group mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-white transition hover:text-blue-100"
+              >
+                Start 7-day free trial
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+              </Link>
+            </div>
+
+            <div className="relative h-44 w-full overflow-hidden sm:hidden">
+              <img
+                src={promoPlus}
+                alt=""
+                aria-hidden="true"
+                className="h-full w-full object-cover object-[78%_15%]"
+              />
+            </div>
+          </article>
+
+          {/* Dark Navy LearnNest for Business Banner */}
+          <article className="relative flex min-h-[250px] flex-col justify-between overflow-hidden rounded-[20px] bg-gradient-to-br from-[#001d52] via-[#002868] to-[#003480] text-white shadow-sm sm:min-h-[260px] sm:flex-row sm:items-stretch">
+            <div className="relative z-10 flex flex-col justify-center px-7 py-8 sm:max-w-[60%] sm:px-9">
+              <p className="font-display text-xl tracking-tight text-white">
+                <span className="font-extrabold">learnnest</span>{' '}
+                <span className="font-normal text-blue-200">for business</span>
+              </p>
+              <h3 className="mt-4 font-display text-2xl leading-[1.2] font-bold tracking-tight text-white sm:text-[26px]">
+                Drive your business forward and empower your teams
+              </h3>
+              <Link
+                to="/courses?category=Business"
+                id="promo-business-cta"
+                className="group mt-6 inline-flex items-center gap-1.5 self-start text-sm font-semibold text-white transition hover:text-blue-200"
+              >
+                Try LearnNest for Business
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+              </Link>
+            </div>
+
+            <div className="relative h-44 w-full overflow-hidden sm:h-auto sm:w-[42%]">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -bottom-8 -left-10 hidden h-80 w-64 -rotate-12 rounded-full bg-white/95 sm:block"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute right-0 -bottom-6 hidden h-64 w-52 rounded-tl-[80px] bg-[#0056D2] sm:block"
+              />
+              <img
+                src={heroLearner}
+                alt="Smiling team leader"
+                className="relative z-10 h-full w-full object-cover object-[72%_18%] sm:object-[68%_15%]"
+                style={{
+                  clipPath: 'polygon(14% 0%, 100% 0%, 100% 100%, 0% 100%)',
+                }}
+              />
+            </div>
+          </article>
+        </div>
+      </section>
+
+      {/* 3. Goal Selector Bar */}
+      <section
+        id="goal-selector"
+        className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8"
+      >
+        <div className="flex flex-col gap-5 rounded-2xl bg-[#eef4fc] px-5 py-6 sm:px-8 lg:flex-row lg:items-center lg:justify-between">
+          <h2 className="shrink-0 font-display text-lg font-bold tracking-tight text-slate-900 sm:text-xl">
+            What brings you to LearnNest today?
+          </h2>
+
+          <div className="flex flex-wrap gap-3 lg:justify-end">
+            {learningGoals.map(({ id, label, icon: Icon }) => {
+              const isSelected = selectedGoal === id
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={isSelected}
+                  onClick={() =>
+                    setSelectedGoal((prev) => (prev === id ? null : id))
+                  }
+                  className={`inline-flex items-center gap-3 rounded-xl border bg-white px-3.5 py-2.5 text-left text-sm font-semibold text-slate-800 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition ${
+                    isSelected
+                      ? 'border-[#0056D2] bg-brand-50/40 ring-2 ring-[#0056D2]/25'
+                      : 'border-slate-200 hover:border-brand-200 hover:shadow-sm'
+                  }`}
+                >
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#0056D2] text-white">
+                    <Icon className="h-4.5 w-4.5" strokeWidth={2} />
+                  </span>
+                  <span>{label}</span>
+                </button>
+              )
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* 4. Explore Careers 5-Column Row (horizontally scrollable on mobile) */}
+      <section
+        id="explore-careers"
+        className="mx-auto max-w-[1440px] px-4 py-8 sm:px-6 lg:px-8 lg:py-10"
+      >
+        <div className="flex items-baseline gap-4">
+          <h2 className="font-display text-2xl font-bold tracking-tight text-slate-900">
+            Explore careers
+          </h2>
+          <Link
+            to="/courses"
+            className="inline-flex items-center gap-1 text-sm font-semibold text-[#0056D2] transition hover:text-[#00419E]"
+          >
+            Explore all
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+
+        <div className="mt-5 flex gap-4 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:grid lg:grid-cols-5 lg:overflow-visible lg:pb-0">
+          {careerRoles.map((role) => {
+            const Icon = role.icon
+            return (
+              <Link
+                key={role.id}
+                to={role.to}
+                id={`career-card-${role.id}`}
+                className="group flex w-[238px] shrink-0 flex-col rounded-2xl border border-slate-200 bg-white p-3 shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-md lg:w-auto"
+              >
+                <div
+                  className={`relative h-36 overflow-hidden rounded-xl ${role.accentBg}`}
+                >
+                  {role.image ? (
+                    <img
+                      src={role.image}
+                      alt={role.title}
+                      className="h-full w-full object-cover object-top transition duration-300 group-hover:scale-105"
+                    />
+                  ) : (
+                    <div className="relative flex h-full w-full items-end justify-center overflow-hidden bg-gradient-to-br from-slate-100 via-blue-50 to-slate-200">
+                      <div
+                        aria-hidden="true"
+                        className="absolute -bottom-8 h-36 w-44 rounded-t-full bg-[#002664]"
+                      />
+                      <div className="relative z-10 mb-5 flex items-center gap-2.5">
+                        <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-500 text-white shadow-md">
+                          <Video className="h-6 w-6" />
+                        </span>
+                        <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-[#002664] shadow-md">
+                          <PenTool className="h-5 w-5" />
+                        </span>
+                      </div>
+                    </div>
+                  )}
+
+                  <span
+                    className={`absolute right-2.5 bottom-2.5 flex h-8 w-8 items-center justify-center rounded-lg shadow-sm ${role.iconBg}`}
+                  >
+                    <Icon className="h-4 w-4" strokeWidth={2} />
+                  </span>
+                </div>
+
+                <div className="flex flex-1 flex-col px-1.5 pt-4 pb-2">
+                  <h3 className="font-display text-[17px] font-bold text-slate-900 transition group-hover:text-[#0056D2]">
+                    {role.title}
+                  </h3>
+                  <p className="mt-1.5 line-clamp-2 text-[13px] leading-relaxed text-slate-600">
+                    {role.description}
+                  </p>
+
+                  <div className="mt-auto space-y-0.5 pt-5 text-xs text-slate-600">
+                    <p>
+                      <span className="font-bold text-slate-900">
+                        {role.salary.split(' ')[0]}
+                      </span>{' '}
+                      {role.salary.split(' ').slice(1).join(' ')}
+                    </p>
+                    <p>
+                      <span className="font-bold text-slate-900">
+                        {role.jobs.split(' ')[0]}
+                      </span>{' '}
+                      {role.jobs.split(' ').slice(1).join(' ')}
+                    </p>
+                  </div>
+                </div>
+              </Link>
+            )
+          })}
+        </div>
+      </section>
+
+      {/* 5. Dark Navy 91% Stats Banner */}
+      <section
+        id="outcomes-banner"
+        className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8"
+      >
+        <div className="relative flex flex-col items-start justify-between gap-8 overflow-hidden rounded-[20px] bg-gradient-to-r from-[#001a4d] via-[#002868] to-[#003580] px-7 py-10 text-white shadow-sm sm:px-12 md:flex-row md:items-center lg:py-12">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-24 right-1/4 h-72 w-72 rounded-full bg-[#1b6ce5]/20 blur-3xl"
+          />
+
+          <div className="relative z-10 max-w-xl">
+            <h2 className="font-display text-2xl leading-[1.2] font-bold tracking-tight text-white sm:text-[30px]">
+              91% of learners achieved a positive career outcome
+            </h2>
+            <p className="mt-3 text-sm leading-relaxed text-blue-100 sm:text-[15px]">
+              They reported new job opportunities, increased knowledge, and
+              improved work performance.
+            </p>
+            <Link
+              to="/courses"
+              id="outcomes-learn-more"
+              className="group mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-white transition hover:text-cyan-200"
+            >
+              Learn more
+              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+            </Link>
+          </div>
+
+          {/* Crisp SVG Circular 91% Progress Graphic */}
+          <div className="relative z-10 flex shrink-0 items-center justify-center self-center md:mr-4">
+            <svg
+              viewBox="0 0 210 210"
+              className="h-44 w-44 sm:h-52 sm:w-52"
+              role="img"
+              aria-label="91 percent positive career outcome"
+            >
+              <defs>
+                <linearGradient id="outcomeRingGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                  <stop offset="0%" stopColor="#0ea5e9" />
+                  <stop offset="50%" stopColor="#2563eb" />
+                  <stop offset="100%" stopColor="#2dd4bf" />
+                </linearGradient>
+              </defs>
+              {/* Subtle outer accent arc */}
+              <circle
+                cx="105"
+                cy="105"
+                r="98"
+                fill="none"
+                stroke="#2dd4bf"
+                strokeOpacity="0.45"
+                strokeWidth="2"
+              />
+              {/* Background ring track (the remaining 9%) */}
+              <circle
+                cx="105"
+                cy="105"
+                r="76"
+                fill="none"
+                stroke="#e2e8f0"
+                strokeOpacity="0.92"
+                strokeWidth="32"
+              />
+              {/* Active 91% gradient arc */}
+              <circle
+                cx="105"
+                cy="105"
+                r="76"
+                fill="none"
+                stroke="url(#outcomeRingGrad)"
+                strokeWidth="32"
+                strokeDasharray="477.52"
+                strokeDashoffset="42.98"
+                transform="rotate(-90 105 105)"
+              />
+              {/* Inner dashed tick ring */}
+              <circle
+                cx="105"
+                cy="105"
+                r="55"
+                fill="none"
+                stroke="#ffffff"
+                strokeOpacity="0.35"
+                strokeWidth="2"
+                strokeDasharray="2 7"
+              />
+              {/* Center navy disc */}
+              <circle cx="105" cy="105" r="46" fill="#001d52" />
+              <text
+                x="105"
+                y="115"
+                textAnchor="middle"
+                fill="#ffffff"
+                fontSize="32"
+                fontWeight="800"
+                fontFamily="Plus Jakarta Sans, Inter, sans-serif"
+              >
+                91%
+              </text>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      {/* 6. Testimonials: Why People Choose LearnNest */}
+      <section
+        id="testimonials"
+        className="mx-auto max-w-[1440px] px-4 pt-6 pb-14 sm:px-6 lg:px-8 lg:pt-8 lg:pb-16"
+      >
+        <h2 className="font-display text-2xl font-bold tracking-tight text-slate-900">
+          Why people choose LearnNest
+        </h2>
+
+        <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {testimonials.map((item) => (
+            <article
+              key={item.name}
+              className="flex flex-col rounded-xl border border-slate-200 bg-white p-6 shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition hover:shadow-md"
+            >
+              <div className="flex items-center gap-3.5">
+                <span
+                  aria-hidden="true"
+                  className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br ${item.avatarBg} text-sm font-bold text-white ring-2 ring-slate-100`}
+                >
+                  {item.initials}
+                </span>
+                <h3 className="font-display text-sm font-bold text-slate-900">
+                  {item.name}
+                </h3>
+              </div>
+
+              <blockquote className="mt-4 text-sm leading-relaxed text-slate-600">
+                “{item.quote}”
+              </blockquote>
+            </article>
           ))}
         </div>
       </section>
