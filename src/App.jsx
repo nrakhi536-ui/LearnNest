@@ -2,9 +2,11 @@ import { useEffect } from 'react'
 import { HashRouter, Route, Routes, useLocation } from 'react-router-dom'
 import Footer from './components/Footer'
 import Navbar from './components/Navbar'
+import { LearningProvider } from './context/LearningContext'
 import CourseDetail from './pages/CourseDetail'
 import Courses from './pages/Courses'
 import Home from './pages/Home'
+import Learn from './pages/Learn'
 import MyLearning from './pages/MyLearning'
 
 function ScrollToTop() {
@@ -19,21 +21,24 @@ function ScrollToTop() {
 
 export default function App() {
   return (
-    <HashRouter>
-      <ScrollToTop />
-      <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900">
-        <Navbar />
-        <main className="flex-1">
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/courses" element={<Courses />} />
-            <Route path="/courses/:slug" element={<CourseDetail />} />
-            <Route path="/my-learning" element={<MyLearning />} />
-            <Route path="*" element={<Home />} />
-          </Routes>
-        </main>
-        <Footer />
-      </div>
-    </HashRouter>
+    <LearningProvider>
+      <HashRouter>
+        <ScrollToTop />
+        <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900">
+          <Navbar />
+          <main className="flex-1">
+            <Routes>
+              <Route path="/" element={<Home />} />
+              <Route path="/courses" element={<Courses />} />
+              <Route path="/courses/:slug" element={<CourseDetail />} />
+              <Route path="/my-learning" element={<MyLearning />} />
+              <Route path="/learn/:slug" element={<Learn />} />
+              <Route path="*" element={<Home />} />
+            </Routes>
+          </main>
+          <Footer />
+        </div>
+      </HashRouter>
+    </LearningProvider>
   )
 }

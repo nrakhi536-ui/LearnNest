@@ -1,21 +1,23 @@
 import {
   ArrowLeft,
+  ArrowRight,
   Award,
   BookOpen,
-  CheckCircle2,
   Clock,
   Star,
   Users,
 } from 'lucide-react'
-import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import { useLearning } from '../context/LearningContext'
 import courses from '../data/courses.json'
 
 export default function CourseDetail() {
   const { slug } = useParams()
-  const [enrolled, setEnrolled] = useState(false)
+  const { isEnrolled, enrollCourse, getCourseProgress } = useLearning()
 
   const course = courses.find((item) => item.slug === slug)
+  const enrolled = course ? isEnrolled(course.slug) : false
+  const progress = course ? getCourseProgress(course) : { completed: 0, total: 0, percentage: 0 }
 
   if (!course) {
     return (
@@ -85,25 +87,43 @@ export default function CourseDetail() {
               <p className="mt-1 text-xs text-slate-600">
                 {course.level} · {course.lessonsCount} lessons
               </p>
-              <button
-                type="button"
-                id="enroll-course-button"
-                onClick={() => setEnrolled(true)}
-                className={`mt-4 inline-flex w-full items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition ${
-                  enrolled
-                    ? 'bg-emerald-600 text-white'
-                    : 'bg-brand-600 text-white hover:bg-brand-700'
-                }`}
-              >
-                {enrolled ? (
-                  <>
-                    <CheckCircle2 className="h-4 w-4" />
-                    Enrolled (starter state)
-                  </>
-                ) : (
-                  'Enroll for free'
-                )}
-              </button>
+              {enrolled ? (
+                <>
+                  <Link
+                    to={`/learn/${course.slug}`}
+                    id="go-to-course-button"
+                    className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700"
+                  >
+                    Go to Course
+                    <ArrowRight className="h-4 w-4" />
+                  </Link>
+                  {progress.percentage > 0 && (
+                    <div className="mt-3">
+                      <div className="flex items-center justify-between text-xs text-slate-600">
+                        <span>Progress</span>
+                        <span className="font-semibold text-slate-900">
+                          {progress.percentage}%
+                        </span>
+                      </div>
+                      <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
+                        <div
+                          className="h-full rounded-full bg-emerald-600 transition-all duration-300"
+                          style={{ width: `${progress.percentage}%` }}
+                        />
+                      </div>
+                    </div>
+                  )}
+                </>
+              ) : (
+                <button
+                  type="button"
+                  id="enroll-course-button"
+                  onClick={() => enrollCourse(course.slug)}
+                  className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-700"
+                >
+                  Enroll for free
+                </button>
+              )}
               {course.certificate && (
                 <p className="mt-3 inline-flex items-center gap-1.5 text-xs text-slate-600">
                   <Award className="h-4 w-4 text-brand-600" />
