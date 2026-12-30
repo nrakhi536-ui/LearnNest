@@ -3,6 +3,7 @@ import { HashRouter, Route, Routes, useLocation } from 'react-router-dom'
 import Footer from './components/Footer'
 import Navbar from './components/Navbar'
 import { LearningProvider } from './context/LearningContext'
+import Business from './pages/Business'
 import CourseDetail from './pages/CourseDetail'
 import Courses from './pages/Courses'
 import Home from './pages/Home'
@@ -29,6 +30,7 @@ export default function App() {
           <main className="flex-1">
             <Routes>
               <Route path="/" element={<Home />} />
+              <Route path="/business" element={<Business />} />
               <Route path="/courses" element={<Courses />} />
               <Route path="/courses/:slug" element={<CourseDetail />} />
               <Route path="/my-learning" element={<MyLearning />} />
