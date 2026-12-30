@@ -6,21 +6,21 @@ import {
   X,
 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { Link, NavLink, useNavigate } from 'react-router-dom'
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import logoMark from '../assets/learnnest-mark.svg'
 import courses from '../data/courses.json'
 
 const audienceTabs = [
-  'For Individuals',
-  'For Businesses',
-  'For Universities',
-  'For Governments',
+  { label: 'For Individuals', to: '/' },
+  { label: 'For Businesses', to: null },
+  { label: 'For Universities', to: '/universities' },
+  { label: 'For Governments', to: null },
 ]
 
 const categories = [...new Set(courses.map((course) => course.category))]
 
 export default function Navbar() {
-  const [activeAudience, setActiveAudience] = useState('For Individuals')
+  const [selectedAudience, setSelectedAudience] = useState('For Individuals')
   const [exploreOpen, setExploreOpen] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [mobileExploreOpen, setMobileExploreOpen] = useState(false)
@@ -29,6 +29,14 @@ export default function Navbar() {
 
   const exploreRef = useRef(null)
   const navigate = useNavigate()
+  const { pathname } = useLocation()
+
+  const activeAudience =
+    pathname === '/universities' || pathname.startsWith('/universities/')
+      ? 'For Universities'
+      : selectedAudience === 'For Universities'
+        ? 'For Individuals'
+        : selectedAudience
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -85,21 +93,39 @@ export default function Navbar() {
               className="flex items-stretch gap-3 sm:gap-7"
             >
               {audienceTabs.map((tab) => {
-                const isActive = activeAudience === tab
+                const isActive = activeAudience === tab.label
+                const className = `relative flex shrink-0 items-center whitespace-nowrap text-[11px] transition-colors sm:text-[13px] ${
+                  isActive
+                    ? 'font-semibold text-white'
+                    : 'font-normal text-slate-300 hover:text-white'
+                }`
+
+                if (tab.to) {
+                  return (
+                    <Link
+                      key={tab.label}
+                      to={tab.to}
+                      aria-current={isActive ? 'page' : undefined}
+                      onClick={() => setSelectedAudience(tab.label)}
+                      className={className}
+                    >
+                      {tab.label}
+                      {isActive && (
+                        <span className="absolute inset-x-0 bottom-0 h-[3px] bg-white" />
+                      )}
+                    </Link>
+                  )
+                }
+
                 return (
                   <button
-                    key={tab}
+                    key={tab.label}
                     type="button"
-                    role="tab"
-                    aria-selected={isActive}
-                    onClick={() => setActiveAudience(tab)}
-                    className={`relative flex shrink-0 items-center whitespace-nowrap text-[11px] transition-colors sm:text-[13px] ${
-                      isActive
-                        ? 'font-semibold text-white'
-                        : 'font-normal text-slate-300 hover:text-white'
-                    }`}
+                    aria-pressed={isActive}
+                    onClick={() => setSelectedAudience(tab.label)}
+                    className={className}
                   >
-                    {tab}
+                    {tab.label}
                     {isActive && (
                       <span className="absolute inset-x-0 bottom-0 h-[3px] bg-white" />
                     )}
