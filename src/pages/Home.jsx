@@ -30,11 +30,13 @@ import {
 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import careerContentCreator from '../assets/career-content-creator.jpg'
 import careerDataAnalyst from '../assets/career-data-analyst.jpg'
 import careerDataScientist from '../assets/career-data-scientist.jpg'
 import careerItPm from '../assets/career-it-pm.jpg'
 import careerMlEngineer from '../assets/career-ml-engineer.jpg'
 import heroLearner from '../assets/hero-learner.jpg'
+import promoBusiness from '../assets/promo-business.jpg'
 import promoPlus from '../assets/promo-plus.jpg'
 import courses from '../data/courses.json'
 
@@ -167,7 +169,7 @@ const careerRoles = [
       'A Content Creator produces a variety of engaging formats for digital channels, brands, and audiences.',
     salary: '₹340,200 median salary',
     jobs: '41,620 jobs available',
-    image: null,
+    image: careerContentCreator,
     icon: PenTool,
     accentBg: 'bg-slate-100',
     iconBg: 'bg-[#002664] text-white',
@@ -873,8 +875,18 @@ export default function Home() {
           </article>
 
           {/* Dark Navy LearnNest for Business Banner */}
-          <article className="relative flex min-h-[250px] flex-col justify-between overflow-hidden rounded-[20px] bg-gradient-to-br from-[#001d52] via-[#002868] to-[#003480] text-white shadow-sm sm:min-h-[260px] sm:flex-row sm:items-stretch">
-            <div className="relative z-10 flex flex-col justify-center px-7 py-8 sm:max-w-[60%] sm:px-9">
+          <article className="relative flex min-h-[250px] flex-col justify-between overflow-hidden rounded-[20px] bg-gradient-to-br from-[#001f5b] via-[#002868] to-[#003480] text-white shadow-sm sm:min-h-[260px] sm:justify-center">
+            <img
+              src={promoBusiness}
+              alt="Smiling business leader holding a tablet"
+              className="pointer-events-none hidden h-full w-full object-cover object-right sm:absolute sm:inset-0 sm:block"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none hidden bg-gradient-to-r from-[#001f5b] via-[#001f5b]/95 via-50% to-transparent sm:absolute sm:inset-0 sm:block"
+            />
+
+            <div className="relative z-10 px-7 py-8 sm:max-w-[330px] sm:px-9">
               <p className="font-display text-xl tracking-tight text-white">
                 <span className="font-extrabold">learnnest</span>{' '}
                 <span className="font-normal text-blue-200">for business</span>
@@ -885,29 +897,19 @@ export default function Home() {
               <Link
                 to="/courses?category=Business"
                 id="promo-business-cta"
-                className="group mt-6 inline-flex items-center gap-1.5 self-start text-sm font-semibold text-white transition hover:text-blue-200"
+                className="group mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-white transition hover:text-blue-200"
               >
                 Try LearnNest for Business
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
               </Link>
             </div>
 
-            <div className="relative h-44 w-full overflow-hidden sm:h-auto sm:w-[42%]">
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -bottom-8 -left-10 hidden h-80 w-64 -rotate-12 rounded-full bg-white/95 sm:block"
-              />
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute right-0 -bottom-6 hidden h-64 w-52 rounded-tl-[80px] bg-[#0056D2] sm:block"
-              />
+            <div className="relative h-44 w-full overflow-hidden sm:hidden">
               <img
-                src={heroLearner}
-                alt="Smiling team leader"
-                className="relative z-10 h-full w-full object-cover object-[72%_18%] sm:object-[68%_15%]"
-                style={{
-                  clipPath: 'polygon(14% 0%, 100% 0%, 100% 100%, 0% 100%)',
-                }}
+                src={promoBusiness}
+                alt=""
+                aria-hidden="true"
+                className="h-full w-full object-cover object-[78%_15%]"
               />
             </div>
           </article>
