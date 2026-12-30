@@ -12,6 +12,7 @@ import Governments from './pages/Governments'
 import Home from './pages/Home'
 import Learn from './pages/Learn'
 import MyLearning from './pages/MyLearning'
+import Onboarding from './pages/Onboarding'
 import Universities from './pages/Universities'
 
 function ScrollToTop() {
@@ -24,29 +25,39 @@ function ScrollToTop() {
   return null
 }
 
+function AppLayout() {
+  const { pathname } = useLocation()
+  const isOnboarding = pathname === '/onboarding'
+
+  return (
+    <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900">
+      {!isOnboarding && <Navbar />}
+      <main className="flex-1">
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/business" element={<Business />} />
+          <Route path="/courses" element={<Courses />} />
+          <Route path="/courses/:slug" element={<CourseDetail />} />
+          <Route path="/my-learning" element={<MyLearning />} />
+          <Route path="/learn/:slug" element={<Learn />} />
+          <Route path="/universities" element={<Universities />} />
+          <Route path="/governments" element={<Governments />} />
+          <Route path="/onboarding" element={<Onboarding />} />
+          <Route path="*" element={<Home />} />
+        </Routes>
+      </main>
+      {!isOnboarding && <Footer />}
+    </div>
+  )
+}
+
 export default function App() {
   return (
     <AuthProvider>
       <LearningProvider>
         <HashRouter>
           <ScrollToTop />
-          <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900">
-            <Navbar />
-            <main className="flex-1">
-              <Routes>
-                <Route path="/" element={<Home />} />
-                <Route path="/business" element={<Business />} />
-                <Route path="/courses" element={<Courses />} />
-                <Route path="/courses/:slug" element={<CourseDetail />} />
-                <Route path="/my-learning" element={<MyLearning />} />
-                <Route path="/learn/:slug" element={<Learn />} />
-                <Route path="/universities" element={<Universities />} />
-                <Route path="/governments" element={<Governments />} />
-                <Route path="*" element={<Home />} />
-              </Routes>
-            </main>
-            <Footer />
-          </div>
+          <AppLayout />
           <AuthModal />
         </HashRouter>
       </LearningProvider>

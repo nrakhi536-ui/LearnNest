@@ -38,6 +38,11 @@ function loadStoredUser() {
         typeof parsed.initials === 'string' && parsed.initials.trim()
           ? parsed.initials.trim().slice(0, 2).toUpperCase()
           : computeInitials(name, parsed.email),
+      onboardingCompleted: Boolean(parsed.onboardingCompleted),
+      selectedGoal:
+        typeof parsed.selectedGoal === 'string' && parsed.selectedGoal.trim()
+          ? parsed.selectedGoal.trim()
+          : null,
     }
   } catch {
     return null
@@ -84,6 +89,8 @@ export function AuthProvider({ children }) {
       accountType: normalizedType,
       ...(cleanOrg ? { organizationName: cleanOrg } : {}),
       initials: computeInitials(cleanName, cleanEmail),
+      onboardingCompleted: false,
+      selectedGoal: null,
     })
     setIsAuthModalOpen(false)
   }, [])
@@ -114,8 +121,34 @@ export function AuthProvider({ children }) {
       email: profile.email,
       accountType: 'individual',
       initials: computeInitials(profile.name, profile.email),
+      onboardingCompleted: false,
+      selectedGoal: null,
     })
     setIsAuthModalOpen(false)
+  }, [])
+
+  const completeOnboarding = useCallback((goal) => {
+    const cleanGoal = typeof goal === 'string' && goal.trim() ? goal.trim() : null
+    setUser((prev) =>
+      prev
+        ? {
+            ...prev,
+            onboardingCompleted: true,
+            selectedGoal: cleanGoal,
+          }
+        : prev
+    )
+  }, [])
+
+  const skipOnboarding = useCallback(() => {
+    setUser((prev) =>
+      prev
+        ? {
+            ...prev,
+            onboardingCompleted: true,
+          }
+        : prev
+    )
   }, [])
 
   const logout = useCallback(() => {
@@ -128,12 +161,24 @@ export function AuthProvider({ children }) {
       login,
       loginWithSSO,
       logout,
+      completeOnboarding,
+      skipOnboarding,
       isAuthenticated: Boolean(user),
       isAuthModalOpen,
       openAuthModal,
       closeAuthModal,
     }),
-    [user, login, loginWithSSO, logout, isAuthModalOpen, openAuthModal, closeAuthModal]
+    [
+      user,
+      login,
+      loginWithSSO,
+      logout,
+      completeOnboarding,
+      skipOnboarding,
+      isAuthModalOpen,
+      openAuthModal,
+      closeAuthModal,
+    ]
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

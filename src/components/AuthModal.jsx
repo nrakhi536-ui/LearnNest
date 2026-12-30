@@ -1,5 +1,6 @@
 import { X } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 
 function normalizeDomain(input) {
@@ -101,6 +102,7 @@ export default function AuthModal() {
 }
 
 function AuthModalContent({ closeAuthModal, login, loginWithSSO }) {
+  const navigate = useNavigate()
   const [view, setView] = useState('main') // 'main' | 'organization'
   const [mainStep, setMainStep] = useState('email') // 'email' | 'credentials'
   const [email, setEmail] = useState('')
@@ -132,6 +134,12 @@ function AuthModalContent({ closeAuthModal, login, loginWithSSO }) {
       email: email.trim(),
       accountType: 'individual',
     })
+    navigate('/onboarding')
+  }
+
+  const handleSSOClick = (provider) => {
+    loginWithSSO(provider)
+    navigate('/onboarding')
   }
 
   const handleOrgSubmit = (event) => {
@@ -145,6 +153,7 @@ function AuthModalContent({ closeAuthModal, login, loginWithSSO }) {
       accountType: 'organization',
       organizationName: normalizedOrgDomain,
     })
+    navigate('/onboarding')
   }
 
   return (
@@ -290,7 +299,7 @@ function AuthModalContent({ closeAuthModal, login, loginWithSSO }) {
               <button
                 type="button"
                 id="auth-sso-google"
-                onClick={() => loginWithSSO('Google')}
+                onClick={() => handleSSOClick('Google')}
                 className="relative flex w-full items-center justify-center rounded-lg border border-slate-400/70 bg-white px-4 py-3 text-sm font-semibold text-slate-900 transition hover:bg-slate-50"
               >
                 <span className="absolute left-4 flex items-center">
@@ -302,7 +311,7 @@ function AuthModalContent({ closeAuthModal, login, loginWithSSO }) {
               <button
                 type="button"
                 id="auth-sso-facebook"
-                onClick={() => loginWithSSO('Facebook')}
+                onClick={() => handleSSOClick('Facebook')}
                 className="relative flex w-full items-center justify-center rounded-lg border border-slate-400/70 bg-white px-4 py-3 text-sm font-semibold text-slate-900 transition hover:bg-slate-50"
               >
                 <span className="absolute left-4 flex items-center">
@@ -314,7 +323,7 @@ function AuthModalContent({ closeAuthModal, login, loginWithSSO }) {
               <button
                 type="button"
                 id="auth-sso-apple"
-                onClick={() => loginWithSSO('Apple')}
+                onClick={() => handleSSOClick('Apple')}
                 className="relative flex w-full items-center justify-center rounded-lg border border-slate-400/70 bg-white px-4 py-3 text-sm font-semibold text-slate-900 transition hover:bg-slate-50"
               >
                 <span className="absolute left-4 flex items-center">

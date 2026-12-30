@@ -1,12 +1,14 @@
 import {
-  BookOpen,
-  Building2,
+  Bell,
+  Check,
   ChevronDown,
+  Globe,
+  HelpCircle,
+  Languages,
   LogOut,
   Menu,
   Search,
   Sparkles,
-  User,
   X,
 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
@@ -24,18 +26,110 @@ const audienceTabs = [
 
 const categories = [...new Set(courses.map((course) => course.category))]
 
+const EXPLORE_ROLES = [
+  { label: 'AI Series', query: 'AI', badge: 'New' },
+  { label: 'Data Analyst', query: 'Data Analyst' },
+  { label: 'Project Manager', query: 'Project Manager' },
+  { label: 'Cyber Security Analyst', query: 'Cybersecurity' },
+  { label: 'Data Scientist', query: 'Data Science' },
+  { label: 'Business Intelligence Analyst', query: 'Business Intelligence' },
+  { label: 'Digital Marketing Specialist', query: 'Digital Marketing' },
+  { label: 'UI / UX Designer', query: 'UX Design' },
+  { label: 'Machine Learning Engineer', query: 'Machine Learning' },
+  { label: 'Social Media Specialist', query: 'Social Media' },
+  { label: 'Computer Support Specialist', query: 'IT Support' },
+]
+
+const EXPLORE_CATEGORIES = [
+  'Artificial Intelligence',
+  'Business',
+  'Data Science',
+  'Information Technology',
+  'Computer Science',
+  'Healthcare',
+  'Physical Science and Engineering',
+  'Personal Development',
+  'Social Sciences',
+  'Language Learning',
+  'Arts and Humanities',
+]
+
+const CERT_CATEGORIES = [
+  'Business',
+  'Computer Science',
+  'Data Science',
+  'Information Technology',
+]
+
+const ONLINE_DEGREES = [
+  "Bachelor's Degrees",
+  "Master's Degrees",
+  'University Certificates',
+]
+
+const TRENDING_SKILLS = [
+  'Python',
+  'Artificial Intelligence',
+  'Excel',
+  'Machine Learning',
+  'SQL',
+  'Project Management',
+  'Power BI',
+  'Marketing',
+]
+
+const LANGUAGES = [
+  'English',
+  'العربية',
+  'Azərbaycan dili',
+  'Deutsch',
+  'Ελληνικά',
+  'Español',
+  'دری',
+  'Suomi',
+  'Français',
+  'हिन्दी',
+  'Magyar',
+  'Bahasa Indonesia',
+  'Italiano',
+  '日本語',
+  '한국어',
+  'Қазақша',
+  'Bahasa Melayu',
+  'Nederlands',
+  'Polski',
+  'Português',
+  'Русский',
+  'Türkçe',
+  'Українська',
+  'Tiếng Việt',
+  '中文',
+]
+
+const LANG_STORAGE_KEY = 'learnnest_language_v1'
+
+function loadStoredLanguage() {
+  if (typeof window === 'undefined') return 'English'
+  try {
+    const saved = window.localStorage.getItem(LANG_STORAGE_KEY)
+    return saved && LANGUAGES.includes(saved) ? saved : 'English'
+  } catch {
+    return 'English'
+  }
+}
+
 export default function Navbar() {
   const { user, isAuthenticated, logout, openAuthModal } = useAuth()
-  const [exploreOpen, setExploreOpen] = useState(false)
-  const [userMenuOpen, setUserMenuOpen] = useState(false)
+  const [openMenu, setOpenMenu] = useState(null) // 'explore' | 'help' | 'language' | 'notifications' | 'user' | null
+  const [selectedLanguage, setSelectedLanguage] = useState(loadStoredLanguage)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [mobileExploreOpen, setMobileExploreOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
 
-  const exploreRef = useRef(null)
-  const userMenuRef = useRef(null)
+  const headerRef = useRef(null)
   const navigate = useNavigate()
   const { pathname } = useLocation()
+
   const activeAudience =
     pathname === '/business' || pathname.startsWith('/business/')
       ? 'For Businesses'
@@ -45,20 +139,26 @@ export default function Navbar() {
           ? 'For Governments'
           : 'For Individuals'
 
+  const exploreOpen = openMenu === 'explore'
+  const helpOpen = openMenu === 'help'
+  const languageOpen = openMenu === 'language'
+  const notificationsOpen = openMenu === 'notifications'
+  const userMenuOpen = openMenu === 'user'
+
+  const toggleMenu = (name) => {
+    setOpenMenu((prev) => (prev === name ? null : name))
+  }
+
   useEffect(() => {
     const handleClickOutside = (event) => {
-      if (exploreRef.current && !exploreRef.current.contains(event.target)) {
-        setExploreOpen(false)
-      }
-      if (userMenuRef.current && !userMenuRef.current.contains(event.target)) {
-        setUserMenuOpen(false)
+      if (headerRef.current && !headerRef.current.contains(event.target)) {
+        setOpenMenu(null)
       }
     }
 
     const handleKeyDown = (event) => {
       if (event.key === 'Escape') {
-        setExploreOpen(false)
-        setUserMenuOpen(false)
+        setOpenMenu(null)
         setMobileMenuOpen(false)
       }
     }
@@ -71,30 +171,52 @@ export default function Navbar() {
     }
   }, [])
 
+  const handleLanguageSelect = (lang) => {
+    setSelectedLanguage(lang)
+    try {
+      window.localStorage.setItem(LANG_STORAGE_KEY, lang)
+    } catch {
+      // Ignore storage errors gracefully
+    }
+    setOpenMenu(null)
+  }
+
   const handleSearchSubmit = (event) => {
     event.preventDefault()
     const trimmed = searchQuery.trim()
     setMobileMenuOpen(false)
-    setExploreOpen(false)
+    setOpenMenu(null)
     navigate(trimmed ? `/courses?q=${encodeURIComponent(trimmed)}` : '/courses')
   }
 
   const handleCategorySelect = (category) => {
-    setExploreOpen(false)
+    setOpenMenu(null)
     setMobileMenuOpen(false)
     setMobileExploreOpen(false)
     navigate(`/courses?category=${encodeURIComponent(category)}`)
   }
 
+  const handleQuerySelect = (query) => {
+    setOpenMenu(null)
+    setMobileMenuOpen(false)
+    setMobileExploreOpen(false)
+    navigate(`/courses?q=${encodeURIComponent(query)}`)
+  }
+
   const handleLogout = () => {
-    setUserMenuOpen(false)
+    setOpenMenu(null)
     setMobileMenuOpen(false)
     logout()
   }
 
+  const avatarLetter = (user?.initials || user?.name || 'R').slice(0, 1).toUpperCase()
+
   return (
     <>
-      <header className="sticky top-0 z-40 w-full bg-white shadow-[0_1px_0_0_rgba(226,232,240,1)]">
+      <header
+        ref={headerRef}
+        className="sticky top-0 z-40 w-full bg-white shadow-[0_1px_0_0_rgba(226,232,240,1)]"
+      >
         {/* Dark Top Audience Bar */}
         <div className="bg-[#0a0a0a] text-white">
           <div className="mx-auto flex h-10 max-w-[1440px] items-stretch overflow-x-auto px-4 sm:px-6 lg:px-8 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
@@ -105,40 +227,27 @@ export default function Navbar() {
             >
               {audienceTabs.map((tab) => {
                 const isActive = activeAudience === tab.label
-                const className = `relative flex shrink-0 items-center whitespace-nowrap text-[11px] transition-colors sm:text-[13px] ${
-                  isActive
-                    ? 'font-semibold text-white'
-                    : 'font-normal text-slate-300 hover:text-white'
-                }`
-
-                if (tab.to) {
-                  return (
-                    <Link
-                      key={tab.label}
-                      to={tab.to}
-                      role="tab"
-                      aria-selected={isActive}
-                      onClick={() => setMobileMenuOpen(false)}
-                      className={className}
-                    >
-                      {tab.label}
-                      {isActive && (
-                        <span className="absolute inset-x-0 bottom-0 h-[3px] bg-white" />
-                      )}
-                    </Link>
-                  )
-                }
-
                 return (
-                  <button
+                  <Link
                     key={tab.label}
-                    type="button"
+                    to={tab.to}
                     role="tab"
-                    aria-selected={false}
-                    className={className}
+                    aria-selected={isActive}
+                    onClick={() => {
+                      setMobileMenuOpen(false)
+                      setOpenMenu(null)
+                    }}
+                    className={`relative flex shrink-0 items-center whitespace-nowrap text-[11px] transition-colors sm:text-[13px] ${
+                      isActive
+                        ? 'font-semibold text-white'
+                        : 'font-normal text-slate-300 hover:text-white'
+                    }`}
                   >
                     {tab.label}
-                  </button>
+                    {isActive && (
+                      <span className="absolute inset-x-0 bottom-0 h-[3px] bg-white" />
+                    )}
+                  </Link>
                 )
               })}
             </div>
@@ -146,9 +255,9 @@ export default function Navbar() {
         </div>
 
         {/* Main White Navbar */}
-        <div className="mx-auto flex h-[68px] max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6 lg:gap-5 lg:px-8">
-          {/* Left: Hamburger (mobile) + Brand + Explore + Nav Link */}
-          <div className="flex shrink-0 items-center gap-3 lg:gap-5">
+        <div className="relative mx-auto flex h-[68px] max-w-[1440px] items-center justify-between gap-2 px-4 sm:gap-3 sm:px-6 lg:gap-5 lg:px-8">
+          {/* Left: Hamburger (mobile) + Brand + Explore + My Learning + Degrees */}
+          <div className="flex shrink-0 items-center gap-2.5 sm:gap-3 lg:gap-5">
             <button
               type="button"
               id="nav-menu-toggle"
@@ -166,26 +275,27 @@ export default function Navbar() {
               onClick={() => {
                 setSearchQuery('')
                 setMobileMenuOpen(false)
+                setOpenMenu(null)
               }}
               className="flex items-center gap-2 focus:outline-none"
             >
               <img src={logoMark} alt="LearnNest" className="h-7 w-7 sm:h-8 sm:w-8" />
-              <span className="font-display text-[22px] font-extrabold tracking-tight text-[#0056D2] sm:text-[24px]">
+              <span className="font-display text-[20px] font-extrabold tracking-tight text-[#0056D2] sm:text-[24px]">
                 learnnest
               </span>
             </Link>
 
-            {/* Desktop Explore Dropdown */}
-            <div ref={exploreRef} className="relative hidden lg:block">
+            {/* Desktop Explore Mega-Dropdown Trigger */}
+            <div className="hidden lg:block">
               <button
                 type="button"
                 id="nav-explore-trigger"
                 aria-expanded={exploreOpen}
                 aria-haspopup="menu"
-                onClick={() => setExploreOpen((prev) => !prev)}
-                className={`inline-flex items-center gap-1 rounded-md px-2 py-1.5 text-sm font-medium transition ${
+                onClick={() => toggleMenu('explore')}
+                className={`inline-flex items-center gap-1 rounded-md px-3 py-1.5 text-sm font-medium transition ${
                   exploreOpen
-                    ? 'bg-brand-50 text-[#0056D2]'
+                    ? 'bg-[#e8f0fe] text-[#0056D2]'
                     : 'text-slate-700 hover:bg-slate-50 hover:text-[#0056D2]'
                 }`}
               >
@@ -196,60 +306,36 @@ export default function Navbar() {
                   }`}
                 />
               </button>
-
-              {exploreOpen && (
-                <div
-                  role="menu"
-                  className="absolute top-full left-0 mt-2 w-72 rounded-xl border border-slate-200 bg-white p-2 shadow-xl"
-                >
-                  <p className="px-3 pt-2 pb-1.5 text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
-                    Browse by category
-                  </p>
-                  {categories.map((category) => (
-                    <button
-                      key={category}
-                      type="button"
-                      role="menuitem"
-                      onClick={() => handleCategorySelect(category)}
-                      className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm font-medium text-slate-700 transition hover:bg-brand-50 hover:text-[#0056D2]"
-                    >
-                      <span>{category}</span>
-                      <span className="text-xs text-slate-400">→</span>
-                    </button>
-                  ))}
-                  <div className="my-2 border-t border-slate-100" />
-                  <Link
-                    to="/courses"
-                    role="menuitem"
-                    onClick={() => setExploreOpen(false)}
-                    className="block rounded-lg px-3 py-2 text-sm font-semibold text-[#0056D2] transition hover:bg-brand-50"
-                  >
-                    View all courses
-                  </Link>
-                  <Link
-                    to="/my-learning"
-                    role="menuitem"
-                    onClick={() => setExploreOpen(false)}
-                    className="block rounded-lg px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
-                  >
-                    My Learning
-                  </Link>
-                </div>
-              )}
             </div>
 
             <NavLink
               to="/my-learning"
               id="nav-my-learning"
+              onClick={() => setOpenMenu(null)}
               className={({ isActive }) =>
-                `hidden text-sm font-medium transition lg:inline-block ${
+                `hidden text-sm font-medium whitespace-nowrap transition lg:inline-block ${
                   isActive
-                    ? 'text-[#0056D2]'
+                    ? 'font-semibold text-[#0056D2]'
                     : 'text-slate-700 hover:text-[#0056D2]'
                 }`
               }
             >
               My Learning
+            </NavLink>
+
+            <NavLink
+              to="/degrees"
+              id="nav-degrees"
+              onClick={() => setOpenMenu(null)}
+              className={({ isActive }) =>
+                `hidden text-sm font-medium whitespace-nowrap transition lg:inline-block ${
+                  isActive
+                    ? 'font-semibold text-[#0056D2]'
+                    : 'text-slate-700 hover:text-[#0056D2]'
+                }`
+              }
+            >
+              Degrees
             </NavLink>
           </div>
 
@@ -257,7 +343,7 @@ export default function Navbar() {
           <form
             onSubmit={handleSearchSubmit}
             role="search"
-            className="hidden flex-1 justify-center md:flex"
+            className="hidden min-w-0 flex-1 justify-center md:flex"
           >
             <div className="relative flex w-full max-w-[460px] items-center">
               <input
@@ -280,99 +366,274 @@ export default function Navbar() {
             </div>
           </form>
 
-          {/* Right: Sparkle + Log In + Join for Free */}
-          <div className="flex shrink-0 items-center gap-2 sm:gap-3 lg:gap-4">
-            <button
-              type="button"
-              id="nav-ai-shortcut"
-              aria-label="Explore AI courses"
-              title="Explore AI & Machine Learning"
-              onClick={() => handleCategorySelect('AI & Machine Learning')}
-              className="hidden h-9 w-9 items-center justify-center rounded-full text-indigo-500 transition hover:bg-indigo-50 lg:inline-flex"
-            >
-              <Sparkles className="h-5 w-5 fill-indigo-400/20" />
-            </button>
-
+          {/* Right: Signed-in Icon Bar or Log In / Join for Free */}
+          <div className="flex shrink-0 items-center gap-1 sm:gap-2 lg:gap-2.5">
             {isAuthenticated && user ? (
-              <div ref={userMenuRef} className="relative">
+              <>
+                {/* Help (?) Dropdown */}
+                <div className="relative hidden sm:block">
+                  <button
+                    type="button"
+                    id="nav-help-trigger"
+                    aria-label="Help menu"
+                    aria-expanded={helpOpen}
+                    aria-haspopup="menu"
+                    onClick={() => toggleMenu('help')}
+                    className={`inline-flex h-9 w-9 items-center justify-center rounded-full transition ${
+                      helpOpen
+                        ? 'bg-slate-100 text-[#0056D2]'
+                        : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900'
+                    }`}
+                  >
+                    <HelpCircle className="h-5 w-5" strokeWidth={1.75} />
+                  </button>
+
+                  {helpOpen && (
+                    <div
+                      role="menu"
+                      className="absolute top-full right-0 z-50 mt-2.5 w-56 max-w-[calc(100vw-2rem)] rounded-xl border border-slate-200 bg-white py-2 shadow-xl"
+                    >
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => setOpenMenu(null)}
+                        className="flex w-full items-center px-5 py-2.5 text-left text-sm font-medium text-slate-800 transition hover:bg-slate-50 hover:text-[#0056D2]"
+                      >
+                        Help Center
+                      </button>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => setOpenMenu(null)}
+                        className="flex w-full items-center px-5 py-2.5 text-left text-sm font-medium text-slate-800 transition hover:bg-slate-50 hover:text-[#0056D2]"
+                      >
+                        Chat with us
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                {/* AI Sparkles Shortcut */}
                 <button
                   type="button"
-                  id="nav-user-menu-trigger"
-                  aria-expanded={userMenuOpen}
-                  aria-haspopup="menu"
-                  aria-label="Account menu"
-                  onClick={() => setUserMenuOpen((prev) => !prev)}
-                  className="flex items-center gap-2 rounded-full border border-slate-200 bg-white py-1 pr-2.5 pl-1 transition hover:border-slate-300 hover:bg-slate-50"
+                  id="nav-ai-shortcut"
+                  aria-label="Explore AI courses"
+                  title="Explore AI & Machine Learning"
+                  onClick={() => handleCategorySelect('AI & Machine Learning')}
+                  className="hidden h-9 w-9 items-center justify-center rounded-full text-indigo-500 transition hover:bg-indigo-50 lg:inline-flex"
                 >
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#0056D2] text-xs font-bold text-white">
-                    {user.initials}
-                  </span>
-                  <span className="hidden max-w-[110px] truncate text-sm font-medium text-slate-800 sm:inline">
-                    {user.name}
-                  </span>
-                  <ChevronDown
-                    className={`h-4 w-4 text-slate-500 transition-transform ${
-                      userMenuOpen ? 'rotate-180' : ''
-                    }`}
-                  />
+                  <Sparkles className="h-5 w-5 fill-indigo-400/20" />
                 </button>
 
-                {userMenuOpen && (
-                  <div
-                    role="menu"
-                    className="absolute top-full right-0 z-50 mt-2 w-64 max-w-[calc(100vw-2rem)] rounded-xl border border-slate-200 bg-white p-2 shadow-xl"
+                {/* Language (Globe) Scrollable Dropdown */}
+                <div className="relative">
+                  <button
+                    type="button"
+                    id="nav-language-trigger"
+                    aria-label="Select language"
+                    aria-expanded={languageOpen}
+                    aria-haspopup="listbox"
+                    onClick={() => toggleMenu('language')}
+                    className={`inline-flex h-9 w-9 items-center justify-center rounded-full transition ${
+                      languageOpen
+                        ? 'bg-slate-100 text-[#0056D2]'
+                        : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900'
+                    }`}
                   >
-                    <div className="px-3 py-2.5">
-                      <p className="truncate text-sm font-bold text-slate-900">
-                        {user.name}
-                      </p>
-                      <p className="truncate text-xs text-slate-500">
-                        {user.email}
-                      </p>
-                      <div className="mt-2">
-                        {user.accountType === 'organization' ? (
-                          <span className="inline-flex max-w-full items-center gap-1 rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700">
-                            <Building2 className="h-3 w-3 shrink-0" />
-                            <span className="truncate">
-                              {user.organizationName || 'Organization'}
-                            </span>
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2.5 py-0.5 text-[11px] font-semibold text-[#0056D2]">
-                            <User className="h-3 w-3 shrink-0" />
-                            Individual
-                          </span>
-                        )}
+                    <Globe className="h-5 w-5" strokeWidth={1.75} />
+                  </button>
+
+                  {languageOpen && (
+                    <div
+                      role="listbox"
+                      aria-label="Languages"
+                      className="absolute top-full right-0 z-50 mt-2.5 w-60 max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl"
+                    >
+                      <div className="max-h-[340px] overflow-y-auto py-1.5">
+                        {LANGUAGES.map((lang) => {
+                          const isSelected = selectedLanguage === lang
+                          return (
+                            <button
+                              key={lang}
+                              type="button"
+                              role="option"
+                              aria-selected={isSelected}
+                              onClick={() => handleLanguageSelect(lang)}
+                              className={`flex w-full items-center justify-between px-4 py-2 text-left text-sm transition ${
+                                isSelected
+                                  ? 'bg-[#e8f0fe] font-medium text-slate-900'
+                                  : 'text-slate-700 hover:bg-slate-50'
+                              }`}
+                            >
+                              <span className="truncate">{lang}</span>
+                              {isSelected && (
+                                <Check className="h-4 w-4 shrink-0 text-[#0056D2]" />
+                              )}
+                            </button>
+                          )
+                        })}
+                      </div>
+                      <div className="border-t border-slate-200 bg-white px-4 py-3">
+                        <button
+                          type="button"
+                          onClick={() => setOpenMenu(null)}
+                          className="flex w-full items-center justify-center gap-2 text-sm font-medium text-[#0056D2] transition hover:text-[#00419E]"
+                        >
+                          <Languages className="h-4 w-4" />
+                          Add translation feedback
+                        </button>
                       </div>
                     </div>
+                  )}
+                </div>
 
-                    <div className="my-1.5 border-t border-slate-100" />
+                {/* Notifications (Bell) Popover */}
+                <div className="relative">
+                  <button
+                    type="button"
+                    id="nav-notifications-trigger"
+                    aria-label="Notifications"
+                    aria-expanded={notificationsOpen}
+                    onClick={() => toggleMenu('notifications')}
+                    className={`inline-flex h-9 w-9 items-center justify-center rounded-full transition ${
+                      notificationsOpen
+                        ? 'bg-slate-100 text-[#0056D2]'
+                        : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900'
+                    }`}
+                  >
+                    <Bell className="h-5 w-5" strokeWidth={1.75} />
+                  </button>
 
-                    <Link
-                      to="/my-learning"
-                      role="menuitem"
-                      onClick={() => setUserMenuOpen(false)}
-                      className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-brand-50 hover:text-[#0056D2]"
+                  {notificationsOpen && (
+                    <div
+                      role="region"
+                      aria-label="Notifications"
+                      className="absolute top-full right-0 z-50 mt-2.5 w-[340px] max-w-[calc(100vw-2rem)] rounded-xl border border-slate-200 bg-white shadow-xl"
                     >
-                      <BookOpen className="h-4 w-4 shrink-0" />
-                      My Learning
-                    </Link>
+                      <div className="border-b border-slate-200 px-5 py-3.5">
+                        <h3 className="text-sm font-bold text-slate-900">
+                          Notifications
+                        </h3>
+                      </div>
+                      <div className="px-6 py-8 text-center">
+                        <p className="text-xl font-bold tracking-tight text-slate-900">
+                          No notifications
+                        </p>
+                        <p className="mt-2.5 text-sm leading-relaxed text-slate-600">
+                          We&apos;ll let you know when deadlines are approaching, or there
+                          is a course update
+                        </p>
+                      </div>
+                    </div>
+                  )}
+                </div>
 
-                    <button
-                      type="button"
-                      id="nav-user-logout"
-                      role="menuitem"
-                      onClick={handleLogout}
-                      className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm font-medium text-red-600 transition hover:bg-red-50"
+                {/* User Avatar (R) Dropdown */}
+                <div className="relative ml-0.5">
+                  <button
+                    type="button"
+                    id="nav-user-menu-trigger"
+                    aria-expanded={userMenuOpen}
+                    aria-haspopup="menu"
+                    aria-label="Account menu"
+                    onClick={() => toggleMenu('user')}
+                    className="flex h-9 w-9 items-center justify-center rounded-full bg-[#062044] text-sm font-bold text-white transition hover:bg-[#0a3066] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0056D2] focus-visible:ring-offset-2"
+                  >
+                    {avatarLetter}
+                  </button>
+
+                  {userMenuOpen && (
+                    <div
+                      role="menu"
+                      className="absolute top-full right-0 z-50 mt-2.5 w-60 max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border border-slate-200 bg-white py-2 shadow-xl"
                     >
-                      <LogOut className="h-4 w-4 shrink-0" />
-                      Log Out
-                    </button>
-                  </div>
-                )}
-              </div>
+                      <Link
+                        to="/"
+                        role="menuitem"
+                        onClick={() => setOpenMenu(null)}
+                        className="block px-5 py-2.5 text-sm font-medium text-slate-800 transition hover:bg-slate-50 hover:text-[#0056D2]"
+                      >
+                        Home
+                      </Link>
+                      <Link
+                        to="/purchases"
+                        role="menuitem"
+                        onClick={() => setOpenMenu(null)}
+                        className="block px-5 py-2.5 text-sm font-medium text-slate-800 transition hover:bg-slate-50 hover:text-[#0056D2]"
+                      >
+                        My Purchases
+                      </Link>
+                      <Link
+                        to="/profile"
+                        role="menuitem"
+                        onClick={() => setOpenMenu(null)}
+                        className="block px-5 py-2.5 text-sm font-medium text-slate-800 transition hover:bg-slate-50 hover:text-[#0056D2]"
+                      >
+                        Settings
+                      </Link>
+                      <Link
+                        to="/updates"
+                        role="menuitem"
+                        onClick={() => setOpenMenu(null)}
+                        className="block px-5 py-2.5 text-sm font-medium text-slate-800 transition hover:bg-slate-50 hover:text-[#0056D2]"
+                      >
+                        Updates
+                      </Link>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => setOpenMenu(null)}
+                        className="block w-full px-5 py-2.5 text-left text-sm font-medium text-slate-800 transition hover:bg-slate-50 hover:text-[#0056D2]"
+                      >
+                        Help Center
+                      </button>
+                      <button
+                        type="button"
+                        id="nav-user-logout"
+                        role="menuitem"
+                        onClick={handleLogout}
+                        className="flex w-full items-center gap-2 px-5 py-2.5 text-left text-sm font-medium text-slate-800 transition hover:bg-slate-50 hover:text-red-600"
+                      >
+                        Log Out
+                      </button>
+
+                      <div className="my-2 border-t border-slate-200" />
+
+                      <Link
+                        to="/courses"
+                        role="menuitem"
+                        onClick={() => setOpenMenu(null)}
+                        className="block px-5 py-2 transition hover:bg-brand-50/70"
+                      >
+                        <div className="flex items-center gap-1.5">
+                          <span className="text-sm font-bold text-[#0056D2]">
+                            Get LearnNest
+                          </span>
+                          <span className="rounded-[2px] bg-[#0056D2] px-1.5 py-0.5 text-[9px] leading-none font-bold tracking-wider text-white uppercase">
+                            PLUS
+                          </span>
+                        </div>
+                        <p className="mt-0.5 text-xs text-slate-600">
+                          Access 10,000+ courses
+                        </p>
+                      </Link>
+                    </div>
+                  )}
+                </div>
+              </>
             ) : (
               <>
+                <button
+                  type="button"
+                  id="nav-ai-shortcut"
+                  aria-label="Explore AI courses"
+                  title="Explore AI & Machine Learning"
+                  onClick={() => handleCategorySelect('AI & Machine Learning')}
+                  className="hidden h-9 w-9 items-center justify-center rounded-full text-indigo-500 transition hover:bg-indigo-50 lg:inline-flex"
+                >
+                  <Sparkles className="h-5 w-5 fill-indigo-400/20" />
+                </button>
+
                 <button
                   type="button"
                   id="nav-login-button"
@@ -394,6 +655,204 @@ export default function Navbar() {
             )}
           </div>
         </div>
+
+        {/* Full-Width Desktop Explore Mega-Dropdown */}
+        {exploreOpen && (
+          <div
+            role="menu"
+            aria-label="Explore LearnNest"
+            className="absolute inset-x-0 top-full z-50 hidden border-t border-slate-200 bg-white shadow-2xl lg:block"
+          >
+            <div className="mx-auto max-w-[1220px] px-8 py-8">
+              <div className="grid grid-cols-4 gap-8">
+                {/* Column 1: Explore roles */}
+                <div>
+                  <h3 className="mb-3 text-sm font-bold text-slate-900">
+                    Explore roles
+                  </h3>
+                  <ul className="space-y-2">
+                    {EXPLORE_ROLES.map((role) => (
+                      <li key={role.label}>
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={() => handleQuerySelect(role.query)}
+                          className="inline-flex items-center gap-2 text-left text-[13px] text-slate-700 transition hover:text-[#0056D2] hover:underline"
+                        >
+                          <span>{role.label}</span>
+                          {role.badge && (
+                            <span className="rounded-full bg-[#e8e3ff] px-2 py-0.5 text-[11px] font-semibold text-[#5b21b6]">
+                              {role.badge}
+                            </span>
+                          )}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                  <Link
+                    to="/courses"
+                    role="menuitem"
+                    onClick={() => setOpenMenu(null)}
+                    className="mt-3 inline-block text-[13px] font-medium text-slate-900 underline underline-offset-2 transition hover:text-[#0056D2]"
+                  >
+                    View all
+                  </Link>
+                </div>
+
+                {/* Column 2: Explore categories */}
+                <div>
+                  <h3 className="mb-3 text-sm font-bold text-slate-900">
+                    Explore categories
+                  </h3>
+                  <ul className="space-y-2">
+                    {EXPLORE_CATEGORIES.map((category) => (
+                      <li key={category}>
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={() => handleCategorySelect(category)}
+                          className="text-left text-[13px] text-slate-700 transition hover:text-[#0056D2] hover:underline"
+                        >
+                          {category}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                  <Link
+                    to="/courses"
+                    role="menuitem"
+                    onClick={() => setOpenMenu(null)}
+                    className="mt-3 inline-block text-[13px] font-medium text-slate-900 underline underline-offset-2 transition hover:text-[#0056D2]"
+                  >
+                    View all
+                  </Link>
+                </div>
+
+                {/* Column 3: Professional Certificate + Online degree */}
+                <div className="space-y-6">
+                  <div>
+                    <h3 className="mb-3 text-sm font-bold text-slate-900">
+                      Earn a Professional Certificate
+                    </h3>
+                    <ul className="space-y-2">
+                      {CERT_CATEGORIES.map((cert) => (
+                        <li key={cert}>
+                          <button
+                            type="button"
+                            role="menuitem"
+                            onClick={() => handleCategorySelect(cert)}
+                            className="text-left text-[13px] text-slate-700 transition hover:text-[#0056D2] hover:underline"
+                          >
+                            {cert}
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                    <Link
+                      to="/courses"
+                      role="menuitem"
+                      onClick={() => setOpenMenu(null)}
+                      className="mt-3 inline-block text-[13px] font-medium text-slate-900 underline underline-offset-2 transition hover:text-[#0056D2]"
+                    >
+                      View all
+                    </Link>
+                  </div>
+
+                  <div>
+                    <h3 className="mb-3 text-sm font-bold text-slate-900">
+                      Earn an online degree
+                    </h3>
+                    <ul className="space-y-2">
+                      {ONLINE_DEGREES.map((degree) => (
+                        <li key={degree}>
+                          <Link
+                            to="/degrees"
+                            role="menuitem"
+                            onClick={() => setOpenMenu(null)}
+                            className="text-[13px] text-slate-700 transition hover:text-[#0056D2] hover:underline"
+                          >
+                            {degree}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                    <Link
+                      to="/degrees"
+                      role="menuitem"
+                      onClick={() => setOpenMenu(null)}
+                      className="mt-3 inline-block text-[13px] font-medium text-slate-900 underline underline-offset-2 transition hover:text-[#0056D2]"
+                    >
+                      View all
+                    </Link>
+                  </div>
+                </div>
+
+                {/* Column 4: Explore trending skills + Certification exam */}
+                <div className="space-y-6">
+                  <div>
+                    <h3 className="mb-3 text-sm font-bold text-slate-900">
+                      Explore trending skills
+                    </h3>
+                    <ul className="space-y-2">
+                      {TRENDING_SKILLS.map((skill) => (
+                        <li key={skill}>
+                          <button
+                            type="button"
+                            role="menuitem"
+                            onClick={() => handleQuerySelect(skill)}
+                            className="text-left text-[13px] text-slate-700 transition hover:text-[#0056D2] hover:underline"
+                          >
+                            {skill}
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div>
+                    <h3 className="mb-3 text-sm font-bold text-slate-900">
+                      Prepare for a certification exam
+                    </h3>
+                    <Link
+                      to="/courses"
+                      role="menuitem"
+                      onClick={() => setOpenMenu(null)}
+                      className="text-[13px] font-medium text-slate-900 underline underline-offset-2 transition hover:text-[#0056D2]"
+                    >
+                      View all
+                    </Link>
+                  </div>
+                </div>
+              </div>
+
+              {/* Footer line inside mega-dropdown */}
+              <div className="mt-8 border-t border-slate-200 pt-5 text-[13px] text-slate-700">
+                <span>Not sure where to begin? </span>
+                <Link
+                  to="/courses"
+                  role="menuitem"
+                  onClick={() => setOpenMenu(null)}
+                  className="font-medium text-slate-900 underline underline-offset-2 hover:text-[#0056D2]"
+                >
+                  Browse free courses
+                </Link>
+                <span> or </span>
+                <Link
+                  to="/courses"
+                  role="menuitem"
+                  onClick={() => setOpenMenu(null)}
+                  className="inline-flex items-center gap-1.5 font-medium text-slate-900 underline underline-offset-2 hover:text-[#0056D2]"
+                >
+                  <span>Learn more about</span>
+                  <span className="font-bold text-[#0056D2] no-underline">LearnNest</span>
+                  <span className="rounded-[2px] bg-[#0056D2] px-1.5 py-0.5 text-[9px] leading-none font-bold tracking-wider text-white no-underline uppercase">
+                    PLUS
+                  </span>
+                </Link>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Mobile Search Bar */}
         <div className="border-t border-slate-100 px-4 py-2.5 md:hidden">
@@ -495,14 +954,28 @@ export default function Navbar() {
               >
                 My Learning
               </NavLink>
+
+              <NavLink
+                to="/degrees"
+                onClick={() => setMobileMenuOpen(false)}
+                className={({ isActive }) =>
+                  `rounded-lg px-3 py-2.5 text-sm font-medium ${
+                    isActive
+                      ? 'bg-brand-50 text-[#0056D2]'
+                      : 'text-slate-800 hover:bg-slate-50'
+                  }`
+                }
+              >
+                Degrees
+              </NavLink>
             </div>
 
             <div className="mt-4 flex flex-col gap-2 border-t border-slate-100 pt-4 sm:hidden">
               {isAuthenticated && user ? (
                 <>
                   <div className="flex items-center gap-3 rounded-lg bg-slate-50 px-3 py-2.5">
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#0056D2] text-xs font-bold text-white">
-                      {user.initials}
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#062044] text-xs font-bold text-white">
+                      {avatarLetter}
                     </span>
                     <div className="min-w-0">
                       <p className="truncate text-sm font-bold text-slate-900">
