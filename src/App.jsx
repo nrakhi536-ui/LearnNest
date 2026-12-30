@@ -9,6 +9,7 @@ import Courses from './pages/Courses'
 import Home from './pages/Home'
 import Learn from './pages/Learn'
 import MyLearning from './pages/MyLearning'
+import Universities from './pages/Universities'
 
 function ScrollToTop() {
   const { pathname } = useLocation()
@@ -35,6 +36,7 @@ export default function App() {
               <Route path="/courses/:slug" element={<CourseDetail />} />
               <Route path="/my-learning" element={<MyLearning />} />
               <Route path="/learn/:slug" element={<Learn />} />
+              <Route path="/universities" element={<Universities />} />
               <Route path="*" element={<Home />} />
             </Routes>
           </main>

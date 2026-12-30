@@ -12,14 +12,23 @@ import courses from '../data/courses.json'
 
 const audienceTabs = [
   { label: 'For Individuals', to: '/' },
+<<<<<<< HEAD
   { label: 'For Businesses', to: '/business' },
   { label: 'For Universities', to: null },
+=======
+  { label: 'For Businesses', to: null },
+  { label: 'For Universities', to: '/universities' },
+>>>>>>> 81c067398e5d58f9ccc623702ab901446bc10548
   { label: 'For Governments', to: null },
 ]
 
 const categories = [...new Set(courses.map((course) => course.category))]
 
 export default function Navbar() {
+<<<<<<< HEAD
+=======
+  const [selectedAudience, setSelectedAudience] = useState('For Individuals')
+>>>>>>> 81c067398e5d58f9ccc623702ab901446bc10548
   const [exploreOpen, setExploreOpen] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [mobileExploreOpen, setMobileExploreOpen] = useState(false)
@@ -29,7 +38,17 @@ export default function Navbar() {
   const exploreRef = useRef(null)
   const navigate = useNavigate()
   const { pathname } = useLocation()
+<<<<<<< HEAD
   const activeAudience = pathname === '/business' ? 'For Businesses' : 'For Individuals'
+=======
+
+  const activeAudience =
+    pathname === '/universities' || pathname.startsWith('/universities/')
+      ? 'For Universities'
+      : selectedAudience === 'For Universities'
+        ? 'For Individuals'
+        : selectedAudience
+>>>>>>> 81c067398e5d58f9ccc623702ab901446bc10548
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -98,9 +117,14 @@ export default function Navbar() {
                     <Link
                       key={tab.label}
                       to={tab.to}
+<<<<<<< HEAD
                       role="tab"
                       aria-selected={isActive}
                       onClick={() => setMobileMenuOpen(false)}
+=======
+                      aria-current={isActive ? 'page' : undefined}
+                      onClick={() => setSelectedAudience(tab.label)}
+>>>>>>> 81c067398e5d58f9ccc623702ab901446bc10548
                       className={className}
                     >
                       {tab.label}
@@ -115,11 +139,22 @@ export default function Navbar() {
                   <button
                     key={tab.label}
                     type="button"
+<<<<<<< HEAD
                     role="tab"
                     aria-selected={false}
                     className={className}
                   >
                     {tab.label}
+=======
+                    aria-pressed={isActive}
+                    onClick={() => setSelectedAudience(tab.label)}
+                    className={className}
+                  >
+                    {tab.label}
+                    {isActive && (
+                      <span className="absolute inset-x-0 bottom-0 h-[3px] bg-white" />
+                    )}
+>>>>>>> 81c067398e5d58f9ccc623702ab901446bc10548
                   </button>
                 )
               })}
